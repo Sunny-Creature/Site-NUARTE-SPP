@@ -1,10 +1,10 @@
 from django.contrib import admin
 
 # Register your models here.
-from .models import Grupos, Coordenadores, Eventos, Historia, Contato
+from .models import Contato, Coordenador, Evento, Grupo, Historia
 
-admin.site.register(Grupos)
-admin.site.register(Coordenadores)
-admin.site.register(Eventos)
-admin.site.register(Historia)
 admin.site.register(Contato)
+admin.site.register(Coordenador)
+admin.site.register(Evento)
+admin.site.register(Grupo)
+admin.site.register(Historia)

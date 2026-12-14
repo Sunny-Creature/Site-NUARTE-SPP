@@ -17,7 +17,7 @@ def cadastro(request):
     context = {
         "form": form,
     }
-    return render(request, "usuarios/new_user.html", context)
+    return render(request, "usuarios/novo_usuario.html", context)
 
 @permission_required("usuarios.view_usuario", raise_exception=True)
 def usuarios(request):

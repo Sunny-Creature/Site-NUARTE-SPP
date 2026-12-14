@@ -9,8 +9,8 @@ from django.contrib.auth import views as auth_views
 
 urlpatterns = [
     path('', include("nuarte.urls")),
-    path('dashboard/', include("dashboard.urls")),
     path('usuarios/', include("usuarios.urls")),
+    path('dashboard/', include("dashboard.urls")),
     path('admin/', admin.site.urls),
     
     # URLs de autenticação com namespace 'registro'

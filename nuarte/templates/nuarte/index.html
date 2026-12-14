@@ -10,13 +10,13 @@
             <a href="{% url 'historia' %}"><p>Saiba mais</p></a>
         </div>
 
-        <div class="nuarte-groups1">
+        <div class="nuarte-grupos">
             <h1>CONHEÇA NOSSOS GRUPOS</h1>
 
             {% for grupo in grupos %}
                 <ul>
                     <li>
-                        <div class="nuarte-groups-icons1">
+                        <div class="nuarte-grupos-icones">
                             {{ grupo.icone_grupo }}
                         </div>
                     </li>
@@ -26,17 +26,17 @@
             {% endfor %}
         </div>
 
-        <div class="nuarte-coordenadores1">
+        <div class="nuarte-coordenadores">
             <h1>COORDENADORES DO NUARTE</h1>
 
             {% for coordenador in coordenadores %}
                 <ul>
                     <li>
-                        <div class="nuarte-coordenadores-icones1">
+                        <div class="nuarte-coordenadores-icones">
                             {{ coordenador.nome_coordenador }}
                         </div>
                     </li>
-                    <li>{{ coordinator.icone_coordenador }}</li>
+                    <li>{{ coordenador.icone_coordenador }}</li>
                 </ul>
             {% endfor %}
         </div>

@@ -120,7 +120,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-MEDIA_URL = "media/"
+MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / "media"
 
 STATIC_URL = 'static/'
@@ -130,11 +130,14 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# - - - - CRISPY FORMS - - - -
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
 
+# - - - - AUTENTICAÇÃO - - - -
 AUTH_USER_MODEL = "usuarios.Usuario"
-
 LOGIN_URL = 'registro:login'
 LOGIN_REDIRECT_URL = "dashboard:dashboard"
 LOGOUT_REDIRECT_URL = "nuarte:index"
+
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
