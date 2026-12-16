@@ -1,0 +1,22 @@
+{% load static %}
+
+<div class="row">
+  <div class="col">
+    {% if evento.imagem %}
+    <img src="{{ evento.imagem.url }}" width=300 alt="evento-imagem">
+    {% else %}
+    <img src="{% static 'placeholder/evento-imagem.png' %}" width=300 alt="evento-imagem1">
+    {% endif %}
+  </div>
+  <div class="col">
+    <h3>{{evento.titulo}}</h3>
+    <p>Título: {{evento.titulo}}</p>
+    <p>Descrição: {{evento.descricao}}</p>
+    <p>Imagem: {{evento.imagem.url}}</p>
+    <p>Data: {{evento.data}}</p>
+    <p>Link: {{evento.link}}</p>
+
+    <a href="{% url 'dashboard:editar-evento' evento.id %}" class="btn btn-secondary btn-edit">Editar</a>
+    <a href="{% url 'dashboard:remover-evento' evento.id %}" class="btn btn-danger btn-remove">Remover</a>
+  </div>
+</div>

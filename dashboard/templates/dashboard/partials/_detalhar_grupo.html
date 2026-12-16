@@ -1,0 +1,20 @@
+{% load static %}
+
+<div class="row">
+  <div class="col">
+    {% if grupo.icone %}
+    <img src="{{ grupo.icone.url }}" width=300 alt="grupo-icone">
+    {% else %}
+    <img src="{% static 'placeholder/grupo-icone.png' %}" width=300 alt="grupo-icone1">
+    {% endif %}
+  </div>
+  <div class="col">
+    <h3>{{grupo.nome}}</h3>
+    <p>Nome: {{grupo.nome}}</p>
+    <p>Descrição: {{grupo.descricao}}</p>
+    <p>Ícone: {{grupo.icone.url}}</p>
+
+    <a href="{% url 'dashboard:editar-grupo' grupo.id %}" class="btn btn-secondary btn-edit">Editar</a>
+    <a href="{% url 'dashboard:remover-grupo' grupo.id %}" class="btn btn-danger btn-remove">Remover</a>
+  </div>
+</div>

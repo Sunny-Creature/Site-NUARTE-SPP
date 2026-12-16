@@ -11,31 +11,27 @@
 </head>
 
 <body>
-    <!-- header/navegação global -->
-    <div class="navegacao-global">
-        <ul class="nav justify-content-center">
-            <li class="nav-item">
-                <a class="nav-link active" href="{% url 'index' %}">
-                    <img src="{% static 'nuarte/img/logo-nuarte.png' %}" id="logo-nuarte">
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link active" href="{% url 'eventos' %}">Eventos</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link active" href="{% url 'grupos' %}">Grupos</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link active" href="{% url 'historia' %}">História</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link active" href="{% url 'registro:login' %}">Login</a>
-            </li>
-        </ul>
-    </div>
+    <!---- HEADER ---->
+    <header class="site-header">
+        <div class="brand-area">
+            <a class="brand-pill" href="{% url 'index' %}" aria-label="página principal">
+                <img src="{% static 'nuarte/img/logo-nuarte.png' %}" id="logo-nuarte">
+            </a>
+        </div>
+        <nav class="main-nav" aria-label="navegação principal">
+            <div class="container-fluid nav-inner">
+                <a href="{% url 'historia' %}">HISTÓRIA</a>
+                <a href="{% url 'grupos' %}">GRUPOS</a>
+                <a href="{% url 'eventos' %}">EVENTOS</a>
+                <a href="{% url 'contatos' %}">CONTATOS</a>
+            </div>
+        </nav>
+    </header>
+
     {% block content %}
     {% endblock %}
-    <!-- footer/rotapé -->
+
+    <!---- FOOTER ---->
     <footer>
         <div class="navegacao-rodape">
             <ul class="nav justify-content-center">
@@ -53,5 +49,6 @@
         </div>
     </footer>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script src="js/script.js"></script>
 </body>
 </html>
