@@ -11,6 +11,7 @@ class Grupo(models.Model):
     nome = models.CharField(max_length=30)
     descricao = models.TextField()
     icone = models.ImageField(upload_to="icones_grupos/")
+    imagem = models.ImageField(upload_to="img_grupos")
 
 class Evento(models.Model):
     titulo = models.CharField(max_length=60)
@@ -21,6 +22,7 @@ class Evento(models.Model):
 
 class Historia(models.Model):
     imagem = models.ImageField(upload_to="img_historia/", blank=True)
+    resumo = models.CharField(max_length=200)
     descricao = models.TextField()
 
 # - - - - Model para formulário de mensagens anônimas - - - -
