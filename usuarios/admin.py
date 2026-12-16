@@ -2,9 +2,34 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from .models import Usuario
 
-# Register your models here.
+@admin.register(Usuario)
 class UsuarioAdmin(UserAdmin):
-    # Adiciona os novos campos ao formulário padrão do Admin
-    fieldsets = UserAdmin.fieldsets + (("Extra", {"fields": ("avatar")}),)
+    fieldsets = UserAdmin.fieldsets + (
+        (
+            "Informações adicionais",
+            {
+                "fields": ("icone_usuario",)
+            },
+        ),
+    )
 
-admin.site.register(Usuario, UsuarioAdmin)
+    add_fieldsets = UserAdmin.add_fieldsets + (
+        (
+            "Informações adicionais",
+            {
+                "fields": ("email", "icone_usuario")
+            },
+        ),
+    )
+
+    list_display = (
+        "id",
+        "username",
+        "email",
+        "first_name",
+        "last_name",
+        "is_staff",
+        "is_active",
+    )
+
+    ordering = ("id",)

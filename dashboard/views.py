@@ -1,302 +1,318 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import permission_required, login_required
+from django.shortcuts import get_object_or_404
+from django.contrib.auth.decorators import login_required, permission_required
 from django.http import JsonResponse
-from django.contrib import messages
+from django.views.decorators.http import require_http_methods
 from django.core.paginator import Paginator
-from nuarte.models import Coordenador, Grupo, Evento, Historia
+from nuarte.models import Coordenador, Evento, Grupo, Historia
 from usuarios.models import Usuario
-from nuarte.forms import FormContato, FormCoordenador, FormEvento, FormGrupo, FormHistoria
-from usuarios.forms import UsuarioChangeForm, UsuarioCreationForm
+from .forms import (FormCoordenador, FormEvento, FormGrupo, FormHistoria, FormUsuario)
+
+def resposta_formulario(form):
+    return JsonResponse({"erros": form.errors.get_json_data()}, status=400)
 
 @login_required
 def dashboard(request):
-    context = {
-        "bolsista": Usuario.objects.first(),
+    if not request.user.is_staff:
+        return JsonResponse({"erro": "Acesso restrito à equipe administrativa."}, status=403)
+    dados = {
+        "coordenadores": Coordenador.objects.count(),
+        "eventos": Evento.objects.count(),
+        "grupos": Grupo.objects.count(),
+        "usuarios": Usuario.objects.count(),
+        "historias": Historia.objects.count(),
     }
-    if not request.user.has_perm("usuarios.adicionar_usuario"):
-        return redirect("index")
-    return render(request, "dashboard.html", context)
+    return JsonResponse(dados)
 
-# - - - - FORMULÁRIO DE MENSAGENS (presente na página principal do site) - - - -
+# COORDENADORES
 @login_required
-@permission_required("nuarte.coordenador", raise_exception=True)
+@permission_required("nuarte.view_coordenador", raise_exception=True)
+@require_http_methods(["GET"])
 def listar_coordenadores(request):
-    ordem_coordenadores = request.GET.get("ordem_coordenadores")
-    if ordem_coordenadores:
-        coordenadores = Coordenador.objects.all().order_by(ordem_coordenadores)
-    else:
-        coordenadores = Coordenador.objects.all().order_by("id")
-
-    paginator = Paginator(coordenadores, 6)
-    num_pagina = request.GET.get('p')
-    coordenadores_da_pagina = paginator.get_page(num_pagina)
-    return render(request, {"coordenadores": coordenadores_da_pagina})
-
-# - - - - COORDENADORES (presente na página principal e história do núcleo) - - - -
-@login_required
-@permission_required("nuarte.coordenador", raise_exception=True)
-def listar_coordenadores(request):
-    ordem_coordenadores = request.GET.get("ordem_coordenadores")
-    if ordem_coordenadores:
-        coordenadores = Coordenador.objects.all().order_by(ordem_coordenadores)
-    else:
-        coordenadores = Coordenador.objects.all().order_by("id")
-
-    paginator = Paginator(coordenadores, 6)
-    num_pagina = request.GET.get('p')
-    coordenadores_da_pagina = paginator.get_page(num_pagina)
-    return render(request, {"coordenadores": coordenadores_da_pagina})
+    dados = list(
+        Coordenador.objects.values(
+            "id", "nome", "biografia"
+        )
+    )
+    return JsonResponse({"coordenadores": dados})
 
 @login_required
 @permission_required("nuarte.add_coordenador", raise_exception=True)
+@require_http_methods(["POST"])
 def novo_coordenador(request):
-    if request.method == "POST":
-        form = FormCoordenador(request.POST, request.FILES)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Coordenador criado")
-            return JsonResponse({"mensagem": "Coordenador criado"}, status=201)
-        else:
-            messages.error(request, "Ocorreu um problema ao criar o coordenador")
-    else:
-        form = FormCoordenador()
-    return render(request, "dashboard/partials/_form_coordenador.html", {"form": form})
+    form = FormCoordenador(request.POST, request.FILES)
+    if form.is_valid():
+        coordenador = form.save()
+        return JsonResponse({"mensagem": "Coordenador criado.", "id": coordenador.id}, status=201)
+    return resposta_formulario(form)
 
 @login_required
 @permission_required("nuarte.view_coordenador", raise_exception=True)
+@require_http_methods(["GET"])
 def detalhar_coordenador(request, id):
     coordenador = get_object_or_404(Coordenador, id=id)
-    return render(request, "dashboard/partials/_detalhar_coordenador.html", {"coordenador": coordenador})
+    return JsonResponse({
+        "id": coordenador.id,
+        "nome": coordenador.nome,
+        "biografia": coordenador.biografia,
+    })
 
 @login_required
-@permission_required("nuarte.edit_coordenador", raise_exception=True)
+@permission_required("nuarte.change_coordenador", raise_exception=True)
+@require_http_methods(["POST"])
 def editar_coordenador(request, id):
     coordenador = get_object_or_404(Coordenador, id=id)
-    if request.method == "POST":
-        form = FormCoordenador(request.POST, request.FILES, instance=coordenador)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Coordenador atualizado")
-            return JsonResponse({"mensagem": "Coordenador atualizado"}, status=200)
-        else:
-            messages.error(request, "Ocorreu um erro ao atualizar coordenador")
-    else:
-        form = FormCoordenador(instance=coordenador)
-    return render(request, "dashboard/partials/_form_coordenador.html", {"form": form})
+    form = FormCoordenador(request.POST, request.FILES,instance=coordenador)
+    if form.is_valid():
+        form.save()
+        return JsonResponse({"mensagem": "Coordenador atualizado."})
+    return resposta_formulario(form)
 
 @login_required
 @permission_required("nuarte.delete_coordenador", raise_exception=True)
+@require_http_methods(["POST"])
 def remover_coordenador(request, id):
     coordenador = get_object_or_404(Coordenador, id=id)
-    if request.method == "POST":
-        coordenador.delete()
-        messages.success(request, "Coordenador removido")
-        return redirect("dashboard:coordenadores")
-    else:
-        return render(request, "dashboard/partials/_remover_coordenador.html")
+    coordenador.delete()
+    return JsonResponse({"mensagem": "Coordenador removido."})
 
-# - - - - EVENTOS - - - -
+# EVENTOS
 @login_required
-@permission_required("nuarte.add_evento", raise_exception=True)
+@permission_required("nuarte.view_evento", raise_exception=True)
+@require_http_methods(["GET"])
 def listar_eventos(request):
-    ordem_eventos = request.GET.get("ordem_eventos")
-    if ordem_eventos:
-        eventos = Evento.objects.all().order_by(ordem_eventos)
-    else:
-        eventos = Evento.objects.all().order_by("id")
-
+    eventos = Evento.objects.all().order_by("-data", "-id")
     paginator = Paginator(eventos, 6)
-    num_pagina = request.GET.get('p')
-    eventos_da_pagina = paginator.get_page(num_pagina)
-    return render(request, "dashboard/eventos.html", {"eventos": eventos_da_pagina})
+    pagina = paginator.get_page(request.GET.get("p"))
+    dados = [
+        {
+            "id": evento.id,
+            "titulo": evento.titulo,
+            "descricao": evento.descricao,
+            "data": evento.data.isoformat() if evento.data else None,
+            "link": evento.link,
+        }
+        for evento in pagina
+    ]
+    return JsonResponse({
+        "eventos": dados,
+        "pagina_atual": pagina.number,
+        "total_paginas": paginator.num_pages,
+        "total_eventos": paginator.count,
+    })
 
 @login_required
 @permission_required("nuarte.add_evento", raise_exception=True)
+@require_http_methods(["POST"])
 def novo_evento(request):
-    if request.method == "POST":
-        form = FormEvento(request.POST, request.FILES)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Evento criado")
-            return JsonResponse({"mensagem": "Evento criado"}, status=201)
-        else:
-            messages.error(request, "Ocorreu um problema ao criar o evento")
-    else:
-        form = FormEvento()
-    return render(request, "dashboard/partials/_form_evento.html", {"form": form})
+    form = FormEvento(request.POST, request.FILES)
+    if form.is_valid():
+        evento = form.save()
+        return JsonResponse({
+            "mensagem": "Evento criado.",
+            "id": evento.id,
+        }, status=201)
+    return resposta_formulario(form)
 
 @login_required
 @permission_required("nuarte.view_evento", raise_exception=True)
-def detalhar_grupo(request, id):
-    evento = get_object_or_404(Evento, id=id)
-    return render(request, "dashboard/partials/_detalhar_evento.html", {"evento": evento})
+@require_http_methods(["GET"])
+def detalhar_evento(request, id_evento):
+    evento = get_object_or_404(Evento, id=id_evento)
+    return JsonResponse({
+        "id": evento.id,
+        "titulo": evento.titulo,
+        "descricao": evento.descricao,
+        "data": evento.data.isoformat() if evento.data else None,
+        "link": evento.link,
+    })
 
 @login_required
-@permission_required("nuarte.edit_evento", raise_exception=True)
-def editar_evento(request, id):
-    evento = get_object_or_404(Evento, id=id)
-    if request.method == "POST":
-        form = FormEvento(request.POST, request.FILES, instance=evento)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Evento atualizado")
-            return JsonResponse({"mensagem": "Evento atualizado"}, status=200)
-        else:
-            messages.error(request, "Ocorreu um erro ao atualizar as informações do evento")
-    else:
-        form = FormEvento(instance=evento)
-    return render(request, "dashboard/partials/_form_evento.html", {"form": form})
+@permission_required("nuarte.change_evento", raise_exception=True)
+@require_http_methods(["POST"])
+def editar_evento(request, id_evento):
+    evento = get_object_or_404(Evento, id=id_evento)
+    form = FormEvento(
+        request.POST,
+        request.FILES,
+        instance=evento
+    )
+    if form.is_valid():
+        form.save()
+        return JsonResponse(
+            {"mensagem": "Evento atualizado."}
+        )
+    return resposta_formulario(form)
 
 @login_required
 @permission_required("nuarte.delete_evento", raise_exception=True)
-def remover_evento(request, id):
-    evento = get_object_or_404(Evento, id=id)
-    if request.method == "POST":
-        evento.delete()
-        messages.success(request, "Evento removido")
-        return redirect("dashboard:eventos")
-    else:
-        return render(request, "dashboard/partials/_remover_evento.html")
+@require_http_methods(["POST"])
+def remover_evento(request, id_evento):
+    evento = get_object_or_404(Evento, id=id_evento)
+    evento.delete()
+    return JsonResponse(
+        {"mensagem": "Evento removido."}
+    )
 
-# - - - - GRUPOS - - - -
+# GRUPOS
 @login_required
-@permission_required("nuarte.add_grupo", raise_exception=True)
+@permission_required("nuarte.view_grupo", raise_exception=True)
+@require_http_methods(["GET"])
 def listar_grupos(request):
-    ordem_grupos = request.GET.get("ordem_grupos")
-    if ordem_grupos:
-        grupos = Grupo.objects.all().order_by(ordem_grupos)
-    else:
-        grupos = Grupo.objects.all().order_by("id")
-
-    paginator = Paginator(grupos, 4)
-    num_pagina = request.GET.get('p')
-    grupos_da_pagina = paginator.get_page(num_pagina)
-    return render(request, "dashboard/grupos.html", {"grupos": grupos_da_pagina})
+    grupos = Grupo.objects.all().order_by("id")
+    dados = [
+        {
+            "id": grupo.id,
+            "nome": grupo.nome,
+            "descricao": grupo.descricao,
+        }
+        for grupo in grupos
+    ]
+    return JsonResponse({"grupos": dados})
 
 @login_required
 @permission_required("nuarte.add_grupo", raise_exception=True)
+@require_http_methods(["POST"])
 def novo_grupo(request):
-    if request.method == "POST":
-        form = FormGrupo(request.POST, request.FILES)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Grupo criado")
-            return JsonResponse({"mensagem": "Grupo criado"}, status=201)
-        else:
-            messages.error(request, "Ocorreu um problema ao criar o grupo")
-    else:
-        form = FormGrupo()
-    return render(request, "dashboard/partials/_form_grupo.html", {"form": form})
+    form = FormGrupo(request.POST, request.FILES)
+    if form.is_valid():
+        grupo = form.save()
+        return JsonResponse({
+            "mensagem": "Grupo criado.",
+            "id": grupo.id,
+        }, status=201)
+    return resposta_formulario(form)
 
 @login_required
 @permission_required("nuarte.view_grupo", raise_exception=True)
-def detalhar_grupo(request, id):
-    grupo = get_object_or_404(Grupo, id=id)
-    return render(request, "dashboard/partials/_detalhar_grupo.html", {"grupo": grupo})
+@require_http_methods(["GET"])
+def detalhar_grupo(request, id_grupo):
+    grupo = get_object_or_404(Grupo, id=id_grupo)
+    return JsonResponse({
+        "id": grupo.id,
+        "nome": grupo.nome,
+        "descricao": grupo.descricao,
+    })
 
 @login_required
-@permission_required("nuarte.edit_grupo", raise_exception=True)
-def editar_grupo(request, id):
-    grupo = get_object_or_404(Grupo, id=id)
-    if request.method == "POST":
-        form = FormGrupo(request.POST, request.FILES, instance=grupo)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Grupo atualizado")
-            return JsonResponse({"mensagem": "Grupo atualizado"}, status=200)
-        else:
-            messages.error(request, "Ocorreu um erro ao atualizar o grupo")
-    else:
-        form = FormGrupo(instance=grupo)
-    return render(request, "dashboard/partials/_form_grupo.html", {"form": form})
+@permission_required("nuarte.change_grupo", raise_exception=True)
+@require_http_methods(["POST"])
+def editar_grupo(request, id_grupo):
+    grupo = get_object_or_404(Grupo, id=id_grupo)
+    form = FormGrupo(
+        request.POST,
+        request.FILES,
+        instance=grupo
+    )
+    if form.is_valid():
+        form.save()
+        return JsonResponse(
+            {"mensagem": "Grupo atualizado."}
+        )
+    return resposta_formulario(form)
 
 @login_required
 @permission_required("nuarte.delete_grupo", raise_exception=True)
-def remover_grupo(request, id):
-    grupo = get_object_or_404(Grupo, id=id)
-    if request.method == "POST":
-        grupo.delete()
-        messages.success(request, "Grupo removido")
-        return redirect("dashboard:grupos")
-    else:
-        return render(request, "dashboard/partials/_remover_grupo.html")
+@require_http_methods(["POST"])
+def remover_grupo(request, id_grupo):
+    grupo = get_object_or_404(Grupo, id=id_grupo)
+    grupo.delete()
+    return JsonResponse(
+        {"mensagem": "Grupo removido."}
+    )
 
-
-# - - - - HISTÓRIA - - - -
+# HISTÓRIA
 @login_required
-@permission_required("nuarte.edit_historia", raise_exception=True)
+@permission_required("nuarte.view_historia", raise_exception=True)
+@require_http_methods(["GET"])
+def listar_historia(request):
+    historia = Historia.objects.first()
+    if historia is None:
+        return JsonResponse({"mensagem": "Nenhuma história cadastrada."}, status=404)
+    return JsonResponse({
+        "id": historia.id,
+        "resumo": historia.resumo,
+        "descricao": historia.descricao,
+    })
+
+@login_required
+@permission_required("nuarte.change_historia", raise_exception=True)
+@require_http_methods(["POST"])
 def editar_historia(request, id):
     historia = get_object_or_404(Historia, id=id)
-    if request.method == "POST":
-        form = FormHistoria(request.POST, request.FILES, instance=historia)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "História atualizada")
-            return JsonResponse({"mensagem": "História atualizada"}, status=200)
-        else:
-            messages.error(request, "Ocorreu um erro ao atualizar história")
-    else:
-        form = FormHistoria(instance=historia)
-    return render(request, "dashboard/partials/_form_historia.html", {"form": form})
+    form = FormHistoria(
+        request.POST,
+        request.FILES,
+        instance=historia
+    )
+    if form.is_valid():
+        form.save()
+        return JsonResponse(
+            {"mensagem": "História atualizada."}
+        )
+    return resposta_formulario(form)
 
-# - - - - USUÁRIOS/BOLSISTAS - - - -
+# USUÁRIOS
 @login_required
+@permission_required("usuarios.view_usuario", raise_exception=True)
+@require_http_methods(["GET"])
 def listar_usuarios(request):
-    ordem_users = request.GET.get("ordem_users")
-    if ordem_users:
-        usuarios = Usuario.objects.all().order_by(ordem_users)
-    else:
-        usuarios = Usuario.objects.all().order_by("id")
-    paginator = Paginator(usuarios, 5)
-    num_pagina = request.GET.get('p')
-    users_da_pagina = paginator.get_page(num_pagina)
-    return render(request, "dashboard/usuarios.html", {"usuarios": users_da_pagina})
+    usuarios = Usuario.objects.all().order_by("id")
+    dados = [
+        {
+            "id": usuario.id,
+            "username": usuario.username,
+            "nome": usuario.first_name,
+            "sobrenome": usuario.last_name,
+            "email": usuario.email,
+            "ativo": usuario.is_active,
+        }
+        for usuario in usuarios
+    ]
+    return JsonResponse({"usuarios": dados})
 
 @login_required
-@permission_required("nuarte.add_usuario", raise_exception=True)
+@permission_required("usuarios.add_usuario", raise_exception=True)
+@require_http_methods(["POST"])
 def novo_usuario(request):
-    if request.method == "POST":
-        form = UsuarioCreationForm(request.POST, request.FILES)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Usuário criado")
-            return redirect("dashboard:usuarios")
-        else:
-            messages.error(request, "Erro ao criar usuário")
-    else:
-        form = UsuarioCreationForm()
-    return render(request, "dashboard/novo_usuario.html", {"form": form})
+    from usuarios.forms import UsuarioCreationForm
+    form = UsuarioCreationForm(request.POST, request.FILES)
+    if form.is_valid():
+        usuario = form.save()
+        return JsonResponse({"mensagem": "Usuário criado.", "id": usuario.id}, status=201)
+    return resposta_formulario(form)
 
 @login_required
-def detalhar_usuario(request, id):
-    usuario = get_object_or_404(Usuario, id=id)
-    return render(request, "dashboard/detalhar_usuario.html", {"usuario": usuario})
+@permission_required("usuarios.view_usuario", raise_exception=True)
+@require_http_methods(["GET"])
+def detalhar_usuario(request, id_usuario):
+    usuario = get_object_or_404(Usuario, id=id_usuario)
+    return JsonResponse({
+        "id": usuario.id,
+        "username": usuario.username,
+        "nome": usuario.first_name,
+        "sobrenome": usuario.last_name,
+        "email": usuario.email,
+        "ativo": usuario.is_active,
+    })
 
 @login_required
-def editar_usuario(request, id):
-    usuario = get_object_or_404(Usuario, id=id)
-    if request.method == "POST":
-        form = UsuarioChangeForm(request.POST, request.FILES, instance=usuario)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Usuário atualizado")
-            return redirect("dashboard:usuarios")
-        else:
-            messages.error(request, "Erro ao editar o usuário")
-    else:
-        form = UsuarioChangeForm(instance=usuario)
-    return render(request, "dashboard/editar_usuario.html", {"form": form})
+@permission_required("usuarios.change_usuario", raise_exception=True)
+@require_http_methods(["POST"])
+def editar_usuario(request, id_usuario):
+    usuario = get_object_or_404(Usuario, id=id_usuario)
+    form = FormUsuario(request.POST, request.FILES, instance=usuario
+    )
+    if form.is_valid():
+        form.save()
+        return JsonResponse({"mensagem": "Usuário atualizado."})
+    return resposta_formulario(form)
 
 @login_required
-@permission_required("nuarte.delete_usuario", raise_exception=True)
-def remover_usuario(request, id):
-    usuario = get_object_or_404(Usuario, id=id)
-    if request.method == "POST":
-        if usuario.id == request.user.id:
-            messages.error(request, "Não foi possível remover o usuário")
-        else:
-            usuario.delete()
-            messages.success(request, "Usuário removido")
-        return redirect("dashboard:usuarios")
-    else:
-        return render(request, "dashboard/remover_usuario.html")
+@permission_required("usuarios.delete_usuario", raise_exception=True)
+@require_http_methods(["POST"])
+def remover_usuario(request, id_usuario):
+    usuario = get_object_or_404(Usuario, id=id_usuario)
+    if usuario.id == request.user.id:
+        return JsonResponse({"erro": "Você não pode remover sua própria conta."}, status=400)
+    usuario.delete()
+    return JsonResponse({"mensagem": "Usuário removido."})

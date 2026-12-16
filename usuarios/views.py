@@ -1,30 +1,62 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required, permission_required
-from .models import Usuario
-from .forms import UsuarioForm, UsuarioCreationForm
-from nuarte.models import Coordenadores, Grupos, Historia, Eventos, Contato
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from django.contrib.auth.decorators import (login_required, permission_required,)
+from django.contrib.auth import get_user_model
+from .forms import (UsuarioCreationForm, UsuarioChangeForm,)
 
-# Create your views here.
+Usuario = get_user_model()
+
 def cadastro(request):
-    if request.method == 'POST':
-        form = UsuarioCreationForm(request.POST)
+    if request.method == "POST":
+        form = UsuarioCreationForm(
+            request.POST,
+            request.FILES
+        )
         if form.is_valid():
             form.save()
-            return
+            messages.success(request, "Cadastro realizado com sucesso!")
+            return redirect("registro:login")
     else:
         form = UsuarioCreationForm()
+    return render(request, "usuarios/novo_usuario.html",
+        {"form": form}
+    )
 
-    context = {
-        "form": form,
-    }
-    return render(request, "usuarios/novo_usuario.html", context)
+@login_required
+def perfil(request):
+    return render(request, "registro/perfil.html",
+        {"usuario": request.user}
+    )
 
+@login_required
+def editar_perfil(request):
+    if request.method == "POST":
+        form = UsuarioChangeForm(
+            request.POST,
+            request.FILES,
+            instance=request.user
+        )
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Perfil atualizado com sucesso!")
+            return redirect("usuarios:perfil")
+    else:
+        form = UsuarioChangeForm(instance=request.user)
+    return render(
+        request,
+        "registro/editar_perfil.html",
+        {"form": form}
+    )
+
+@login_required
 @permission_required("usuarios.view_usuario", raise_exception=True)
 def usuarios(request):
-    context = {
-        "usuarios": Usuario.objects.all(),
-        "titulo_pagina": "Usuários",
-        "url_novo": "usuarios:usuarios_novo",
-        "partial_tabela": "dashboard/partials/_tabela_usuarios.html",
-    }
-    return render(request, "dashboard/listar.html", context)
+    lista_usuarios = Usuario.objects.all().order_by("id")
+    return render(
+        request,
+        "dashboard/listar.html",
+        {
+            "usuarios": lista_usuarios,
+            "titulo_pagina": "Usuários",
+        }
+    )
