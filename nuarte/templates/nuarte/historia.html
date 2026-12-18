@@ -4,27 +4,17 @@
 {% block title %}- História{% endblock %}
 
     {% block content %}
-    <img src="{% static 'nuarte/img/parede-nuarte.png' %}" id="nuarte-parede">
-    
-        <h1>HISTÓRIA</h1>
-        <div class="historia-conteudo">
-            <p>
-                {{ historia.desc_historia }}
-            </p>
-        </div>
-
-        <div class="coordenadores">
-            <h1>COORDENADORES ATUAIS</h1>
+    <main>
+        <section class="about" id="sobre"><div class="container-fluid">
+            <h1>SOBRE O NÚCLEO</h1>
+            <div class="row align-items-center about-row">
+            <div class="col-6 about-copy"><p>{{ historia.resumo }}</p></div>
+            <div class="col-6 about-image"><div class="photo-placeholder" role="img" aria-label="Imagem da sala de clube do desenho"></div></div>
+            </div></div></section>
+            <section class="history-copy"><div class="container"><p>{{ historia.descricao }}</p></div></section>
+            <section class="team" id="equipe"><div class="container"><h2>EQUIPE ATUAL</h2><div class="row justify-content-center team-row">
             {% for coordenador in coordenadores %}
-                <ul>
-                    <li>
-                        <div class="nuarte-coordenadores-icones1">
-                            {{ coordenador.nome_coordenador }}
-                        </div>
-                    </li>
-                    <li>{{ coordenador.icone_coordenador }}</li>
-                    <li>{{ coordenador.bio_coordenador }}</li>
-                </ul>
+            <div class="col-4 col-sm-3 col-md-2"><div class="member"><div class="team-photo" role="img" aria-label="Foto de Monique"></div><span>{{ coordenador.nome }}</span></div></div>
             {% endfor %}
-        </div>
+        </main>
     {% endblock %}

@@ -3,9 +3,10 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods, require_GET, require_POST
 from django.core.paginator import Paginator
-from nuarte.models import Coordenador, Evento, Grupo, Historia
+from nuarte.models import Contato, Coordenador, Evento, Grupo, Historia
 from usuarios.models import Usuario
-from .forms import FormCoordenador, FormEvento, FormGrupo, FormHistoria, FormUsuario
+from dashboard.forms import FormCoordenador, FormEvento, FormGrupo, FormHistoria, FormUsuario
+from usuarios.forms import UsuarioCreationForm
 
 def resposta_formulario(form):
     return JsonResponse({"erros": form.errors.get_json_data()}, status=400)

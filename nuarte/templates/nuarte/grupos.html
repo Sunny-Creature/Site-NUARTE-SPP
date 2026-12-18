@@ -7,19 +7,21 @@
         <h1>GRUPOS</h1>
         <div class="nuarte-grupos1">
             {% for grupo in grupos %}
-                <h1>{{ grupo.nome_grupo }}</h1>
-                <p>{{ grupo.desc_grupo }}</p>
-                <img src="{{ grupo.icone_grupo.url }}">
-
-                <h2>BOLSISTAS</h2>
-                <ul>
-                    <li>
-                        <div class="nuarte-bolsistas">
-                            {{ grupo.nome_bolsista }}
+                <main>
+                    <section class="activity dance" id="danca">
+                        <div class="container-fluid">
+                            <h1>{{ grupo.nome }}</h1>
+                            <div class="row align-items-center content-row">
+                                <div class="col-6">
+                                    <div class="photo-placeholder" role="img" aria-label="Imagem do grupo de dança">
+                                        <img src="{{ grupo.imagem.url }}">
+                                    </div>
+                                </div>
+                                <div class="col-6 description"><p>{{ grupo.descricao }}</p></div>
+                            </div>
                         </div>
-                    </li>
-                    <img src="{{ grupo.icone_bolsista.url }}">
-                </ul>
+                    </section>
+                </main>
             {% endfor %}
         </div>
     {% endblock %}
