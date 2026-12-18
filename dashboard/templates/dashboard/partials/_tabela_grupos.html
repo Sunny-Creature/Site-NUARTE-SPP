@@ -1,1 +1,53 @@
 {% load static %}
+<div class="table-responsive">
+  <table class="table table-hover table-striped">
+    <thead>
+      <tr>
+        <th scope="col"><a href="{% querystring ordenar='id' %}" >#</a></th>
+        <th scope="col"><a href="{% querystring ordenar='nome' %}" >nome</a></th>
+        <th scope="col"><a href="{% querystring ordenar='descricao' %}" >Descrição</a></th>
+        <th scope="col">Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+  {% for grupo in grupos %}
+    <tr>
+      <td>
+        {{ grupo.id }} 
+      </td>  
+      <td>
+        {{ grupo.nome }} 
+      </td>  
+      <td>
+        {{ grupo.descricao }} 
+      </td>  
+      <td class="text-nowrap">
+        <a href="{% url 'dashboard:detalhar-grupo' grupo.id %}" class="btn btn-primary btn-detalhar"><i class="bi bi-eye-fill"></i></a>
+        <a href="{% url 'dashboard:editar-grupo' grupo.id %}" class="btn btn-secondary btn-editar"><i class="bi bi-pencil-fill"></i></a>
+        <a href="{% url 'dashboard:remover-grupo' grupo.id %}" class="btn btn-danger btn-remover"><i class="bi bi-trash-fill"></i></a>
+      </td>  
+    </tr>
+  {% endfor %}
+    </tbody>
+  </table>
+</div>
+  <!-- Navegação da paginação -->
+{% if grupos.paginator.num_pages > 1 %}
+  <nav aria-label="Page navigation example">
+    <ul class="pagination justify-content-center">
+      <li class="page-item {{  grupos.has_previous|yesno:',disabled,disabled'  }}">
+        <a class="page-link" href="{% if grupos.has_previous %}{% querystring p=grupos.previous_page_number %}{% endif %}" aria-label="Previous">
+          <span aria-hidden="true">&laquo;</span>
+        </a>
+      </li>
+      {% for page in grupos.paginator.page_range %}
+      <li class="page-item"><a class="page-link {% if grupos.number == page %}active{% endif %}" href="{% querystring p=page %}">{{page}}</a></li>
+      {% endfor %}
+      <li class="page-item {{  grupos.has_next|yesno:',disabled,disabled'  }}">
+        <a class="page-link" href="{% if grupos.has_next %}{% querystring p=grupos.next_page_number %}{% endif %}" aria-label="Previous">
+          <span aria-hidden="true">&raquo;</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+{% endif %}

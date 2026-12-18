@@ -1,1 +1,42 @@
 {% load static %}
+<div class="table-responsive">
+  <table class="table table-hover table-striped">
+    <thead>
+      <tr>
+        <th scope="col"><a href="{% querystring ordenar='id' %}" >#</a></th>
+        <th scope="col"><a href="{% querystring ordenar='titulo' %}" >Título</a></th>
+        <th scope="col"><a href="{% querystring ordenar='descricao' %}" >Autor</a></th>
+        <th scope="col"><a href="{% querystring ordenar='data' %}" >Ano</a></th>
+        <th scope="col"><a href="{% querystring ordenar='link' %}" >Gênero</a></th>
+        <th scope="col">Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+  {% for evento in eventos %}
+    <tr>
+      <td>
+        {{ evento.id }} 
+      </td>  
+      <td>
+        {{ evento.titulo }} 
+      </td>  
+      <td>
+        {{ evento.descricao }} 
+      </td>  
+      <td>
+        {{ evento.data }} 
+      </td>  
+      <td>
+        {{ evento.link }}
+        </td>
+      <td class="text-nowrap">
+        <a href="{% url 'dashboard:detalhar-evento' evento.id %}" class="btn btn-primary btn-detalhar"><i class="bi bi-eye-fill"></i></a>
+        <a href="{% url 'dashboard:editar-evento' evento.id %}" class="btn btn-secondary btn-editar"><i class="bi bi-pencil-fill"></i></a>
+        <a href="{% url 'dashboard:remover-evento' evento.id %}" class="btn btn-danger btn-remover"><i class="bi bi-trash-fill"></i></a>
+      </td>  
+    </tr>
+  {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}

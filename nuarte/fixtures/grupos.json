@@ -1,0 +1,10 @@
+[
+    {
+        "model": "nuarte.Grupo",
+        "pk": 1,
+        "nome": "Dança",
+        "descricao": "Grupo de dança do NUARTE-SPP.",
+        "icone": "nuarte/icone_danca.png",
+        "imagem": "nuarte/danca.png"
+    }
+]

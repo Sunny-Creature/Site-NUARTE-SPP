@@ -1,0 +1,20 @@
+[
+    {
+        "model": "nuarte.Coordenador",
+        "pk": 1,
+        "fields": {
+            "nome": "Monique Silva",
+            "biografia": "Coordenadora principal do núcleo.",
+            "icone": "nuarte/monique.png"
+        }
+    },
+    {
+        "model": "nuarte.Coordenador",
+        "pk": 2,
+        "fields": {
+            "nome": "Priscila",
+            "biografia": "Coordenadora principal do núcleo.",
+            "icone": "nuarte/priscila.png"
+        }
+    }
+]

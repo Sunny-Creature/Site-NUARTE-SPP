@@ -1,11 +1,11 @@
 from django.shortcuts import get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
 from django.http import JsonResponse
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_GET, require_POST
 from django.core.paginator import Paginator
 from nuarte.models import Coordenador, Evento, Grupo, Historia
 from usuarios.models import Usuario
-from .forms import (FormCoordenador, FormEvento, FormGrupo, FormHistoria, FormUsuario)
+from .forms import FormCoordenador, FormEvento, FormGrupo, FormHistoria, FormUsuario
 
 def resposta_formulario(form):
     return JsonResponse({"erros": form.errors.get_json_data()}, status=400)
@@ -316,3 +316,89 @@ def remover_usuario(request, id_usuario):
         return JsonResponse({"erro": "Você não pode remover sua própria conta."}, status=400)
     usuario.delete()
     return JsonResponse({"mensagem": "Usuário removido."})
+
+# - - - - EVENTOS AJAX - - - - 
+@login_required
+@permission_required(
+    "nuarte.view_evento",
+    raise_exception=True
+)
+@require_GET
+def listar_eventos_ajax(request):
+    eventos = Evento.objects.all().order_by("-data", "-id")
+    dados = [
+        {
+            "id": evento.id,
+            "titulo": evento.titulo,
+            "descricao": evento.descricao,
+            "data": evento.data.isoformat() if evento.data else None,
+            "link": evento.link,
+            "imagem": evento.imagem.url if evento.imagem else None,
+        }
+        for evento in eventos
+    ]
+    return JsonResponse({
+        "sucesso": True,
+        "eventos": dados
+    })
+
+@login_required
+@permission_required(
+    "nuarte.add_evento",
+    raise_exception=True
+)
+@require_POST
+def criar_evento_ajax(request):
+    form = FormEvento(
+        request.POST,
+        request.FILES
+    )
+    if form.is_valid():
+        evento = form.save()
+        return JsonResponse({
+            "sucesso": True,
+            "mensagem": "Evento cadastrado com sucesso!",
+            "id": evento.id
+        }, status=201)
+    return JsonResponse({
+        "sucesso": False,
+        "erros": form.errors.get_json_data()
+    }, status=400)
+
+@login_required
+@permission_required(
+    "nuarte.change_evento",
+    raise_exception=True
+)
+@require_POST
+def editar_evento_ajax(request, id):
+    evento = get_object_or_404(Evento, id=id)
+    form = FormEvento(
+        request.POST,
+        request.FILES,
+        instance=evento
+    )
+    if form.is_valid():
+        form.save()
+        return JsonResponse({
+            "sucesso": True,
+            "mensagem": "Evento atualizado com sucesso!"
+        })
+    return JsonResponse({
+        "sucesso": False,
+        "erros": form.errors.get_json_data()
+    }, status=400)
+
+@login_required
+@permission_required(
+    "nuarte.delete_evento",
+    raise_exception=True
+)
+@require_POST
+def excluir_evento_ajax(request, id):
+    evento = get_object_or_404(Evento, id=id)
+    evento.delete()
+    return JsonResponse({
+        "sucesso": True,
+        "mensagem": "Evento excluído com sucesso!"
+    })
