@@ -13,7 +13,6 @@
       <img src="{% static 'img/placeholder/avatar.png' %}" alt="Avatar" width="150" height="150" class="object-fit-cover rounded-circle mb-3">
       {% endif %}
       <h4 class="mb-3">{{ user.first_name|default:'---' }}</h4>
-
       <div class="row text-start">
         <div class="col-12 col-md-6 mb-2">
           <strong>Nome:</strong> {{ user.first_name|default:'---' }}
@@ -34,7 +33,6 @@
           <strong>Usuário:</strong> {{ user.username }}
         </div>
       </div>
-
       <a href="{% url 'editar-perfil' %}" class="btn btn-primary w-75 mt-3">Editar</a>
     </div>
   </div>

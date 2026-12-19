@@ -10,21 +10,12 @@ from django.contrib.auth import views as auth_views
 
 urlpatterns = [
     path("", include("nuarte.urls")),
-
-    path(
-        "usuarios/",
-        include("usuarios.urls")
-    ),
-
-    path(
-        "dashboard/",
-        include("dashboard.urls")
-    ),
+    path("usuarios/", include("usuarios.urls")),
+    path("dashboard/", include("dashboard.urls")),
 
     path("admin/", admin.site.urls),
 
-    path(
-        "registro/login/",
+    path("registro/login/",
         auth_views.LoginView.as_view(
             template_name="registro/login.html",
             redirect_authenticated_user=True
@@ -32,12 +23,10 @@ urlpatterns = [
         name="login_direto"
     ),
 
-    path(
-        "registro/",
+    path("registro/",
         include(
             [
-                path(
-                    "login/",
+                path("login/",
                     auth_views.LoginView.as_view(
                         template_name="registro/login.html",
                         redirect_authenticated_user=True
@@ -45,22 +34,19 @@ urlpatterns = [
                     name="login"
                 ),
 
-                path(
-                    "logout/",
+                path("logout/",
                     auth_views.LogoutView.as_view(),
                     name="logout"
                 ),
 
-                path(
-                    "password_change/",
+                path("password_change/",
                     auth_views.PasswordChangeView.as_view(
                         template_name="registro/password_change_form.html"
                     ),
                     name="password_change"
                 ),
 
-                path(
-                    "password_change/done/",
+                path("password_change/done/",
                     auth_views.PasswordChangeDoneView.as_view(
                         template_name="registro/password_change_done.html"
                     ),
@@ -73,7 +59,4 @@ urlpatterns = [
 ]
 
 if settings.DEBUG:
-    urlpatterns += static(
-        settings.MEDIA_URL,
-        document_root=settings.MEDIA_ROOT
-    )
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

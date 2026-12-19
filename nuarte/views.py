@@ -3,12 +3,14 @@ from django.core.paginator import Paginator
 from django.contrib import messages
 from django.http import JsonResponse
 import time
+from django.views.decorators.csrf import ensure_csrf_cookie
 from django.contrib.messages import get_messages
 from nuarte.models import Coordenador, Evento, Grupo, Historia
 from nuarte.forms import FormContato
 
 # Create your views here.
 
+@ensure_csrf_cookie
 def index(request):
     form_contato = FormContato()
 

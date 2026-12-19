@@ -5,11 +5,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard {% block title %}{% endblock %}</title>
-    <link href="{% static 'dashboard/dashboard_style.css' %}" rel="stylesheet"/>
+    <title>Dashboard NUARTE-SPP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{% static 'dashboard/dashboard_style.css' %}" rel="stylesheet">
 </head>
-<body>
+<body class="bg-light">
+
     {% block content %}
     {% endblock %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="{% static 'dashboard/js/ajax.js' %}"></script>
+    <script src="{% static 'dashboard/js/eventos.js' %}"></script>
+    <script src="{% static 'dashboard/js/recursos.js' %}"></script>
+    <script src="{% static 'dashboard/js/dashboard.js' %}"></script>
 </body>
 </html>

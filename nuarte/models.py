@@ -11,7 +11,7 @@ class Grupo(models.Model):
     nome = models.CharField(max_length=30)
     descricao = models.TextField()
     icone = models.ImageField(upload_to="icones_grupos/")
-    imagem = models.ImageField(upload_to="img_grupos")
+    imagem = models.ImageField(upload_to="img_grupos/", blank=True)
 
 class Evento(models.Model):
     titulo = models.CharField(max_length=60)

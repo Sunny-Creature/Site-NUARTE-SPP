@@ -54,10 +54,7 @@ urlpatterns = [
     path('ajax/grupos/<int:id>/editar/', views.ajax_editar_grupo, name='ajax-editar-grupo'),
     path('ajax/grupos/<int:id>/excluir/', views.ajax_excluir_grupo, name='ajax-excluir-grupo'),
 
-    path('ajax/historias/', views.ajax_listar_historias, name='ajax-listar-historias'),
-    path('ajax/historias/criar/', views.ajax_criar_historia, name='ajax-criar-historia'),
     path('ajax/historias/<int:id>/editar/', views.ajax_editar_historia, name='ajax-editar-historia'),
-    path('ajax/historias/<int:id>/excluir/', views.ajax_excluir_historia, name='ajax-excluir-historia'),
 
     path('ajax/usuarios/', views.ajax_listar_usuarios, name='ajax-listar-usuarios'),
     path('ajax/usuarios/criar/', views.ajax_criar_usuario, name='ajax-criar-usuario'),

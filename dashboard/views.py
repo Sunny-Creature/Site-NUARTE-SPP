@@ -3,6 +3,9 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods, require_GET, require_POST
 from django.core.paginator import Paginator
+from django.shortcuts import render
+from django.views.decorators.csrf import ensure_csrf_cookie
+from nuarte.forms import FormContato
 from nuarte.models import Contato, Coordenador, Evento, Grupo, Historia
 from usuarios.models import Usuario
 from dashboard.forms import FormCoordenador, FormEvento, FormGrupo, FormHistoria, FormUsuario
@@ -12,17 +15,26 @@ def resposta_formulario(form):
     return JsonResponse({"erros": form.errors.get_json_data()}, status=400)
 
 @login_required
+@ensure_csrf_cookie
 def dashboard(request):
     if not request.user.is_staff:
-        return JsonResponse({"erro": "Acesso restrito à equipe administrativa."}, status=403)
+        return JsonResponse(
+            {"erro": "Acesso restrito à equipe administrativa."},
+            status=403
+        )
     dados = {
         "coordenadores": Coordenador.objects.count(),
         "eventos": Evento.objects.count(),
         "grupos": Grupo.objects.count(),
         "usuarios": Usuario.objects.count(),
-        "historias": Historia.objects.count(),
+        "historia": Historia.objects.count(),
+        "contatos": Contato.objects.count(),
     }
-    return JsonResponse(dados)
+    return render(
+        request,
+        "dashboard/dashboard.html",
+        {"dados": dados}
+    )
 
 # COORDENADORES
 @login_required
@@ -262,10 +274,15 @@ def listar_usuarios(request):
         {
             "id": usuario.id,
             "username": usuario.username,
-            "nome": usuario.first_name,
-            "sobrenome": usuario.last_name,
+            "first_name": usuario.first_name,
+            "last_name": usuario.last_name,
             "email": usuario.email,
-            "ativo": usuario.is_active,
+            "is_active": usuario.is_active,
+            "icone_usuario": (
+                usuario.icone_usuario.url
+                if usuario.icone_usuario
+                else None
+            ),
         }
         for usuario in usuarios
     ]
@@ -401,5 +418,82 @@ def excluir_evento_ajax(request, id):
     evento.delete()
     return JsonResponse({
         "sucesso": True,
-        "mensagem": "Evento excluído com sucesso!"
+        "mensagem": "Evento removido com sucesso!"
     })
+
+def ajax_listar_coordenadores(request):
+    return listar_coordenadores(request)
+def ajax_criar_coordenador(request):
+    return novo_coordenador(request)
+def ajax_editar_coordenador(request, id):
+    return editar_coordenador(request, id)
+def ajax_excluir_coordenador(request, id):
+    return remover_coordenador(request, id)
+
+def ajax_listar_grupos(request):
+    return listar_grupos(request)
+def ajax_criar_grupo(request):
+    return novo_grupo(request)
+def ajax_editar_grupo(request, id):
+    return editar_grupo(request, id)
+def ajax_excluir_grupo(request, id):
+    return remover_grupo(request, id)
+
+@require_GET
+@login_required
+@permission_required("nuarte.view_historia", raise_exception=True)
+def ajax_historia(request):
+    history = Historia.objects.all().order_by("id")
+    dados = [
+        {
+            "id": historia.id,
+            "resumo": historia.resumo,
+            "descricao": historia.descricao,
+            "imagem": historia.imagem.url if historia.imagem else None,
+        }
+        for historia in history
+    ]
+    return JsonResponse({
+        "historia": dados
+    })
+
+@login_required
+def ajax_editar_historia(request, id):
+    return editar_historia(request, id)
+
+def ajax_listar_usuarios(request):
+    return listar_usuarios(request)
+def ajax_criar_usuario(request):
+    return novo_usuario(request)
+def ajax_editar_usuario(request, id):
+    return editar_usuario(request, id_usuario=id)
+def ajax_excluir_usuario(request, id):
+    return remover_usuario(request, id_usuario=id)
+
+@require_POST
+def ajax_criar_contato(request):
+    form = FormContato(request.POST)
+    if form.is_valid():
+        contato = form.save()
+        return JsonResponse({
+            "sucesso": True,
+            "mensagem": "Mensagem enviada com sucesso!",
+            "id": contato.id,
+        }, status=201)
+    return resposta_formulario(form)
+@require_GET
+@login_required
+@permission_required("nuarte.view_contato", raise_exception=True)
+def ajax_listar_contatos(request):
+    contatos = Contato.objects.all().order_by("-data_envio", "-hora_envio")
+    dados = [
+        {
+            "id": contato.id,
+            "nome": contato.nome,
+            "mensagem": contato.mensagem,
+            "data_envio": contato.data_envio.isoformat(),
+            "hora_envio": contato.hora_envio.isoformat(),
+        }
+        for contato in contatos
+    ]
+    return JsonResponse({"contatos": dados})

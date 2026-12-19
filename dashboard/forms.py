@@ -32,5 +32,4 @@ class FormUsuario(forms.ModelForm):
             "email",
             "icone_usuario",
             "is_active",
-            "groups",
         ]
