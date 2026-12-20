@@ -20,13 +20,20 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-x!-j0oxnb84%)f3_auf_s7xg)9s6-=!y-lx0%@z8h3@mh10-r@'
-
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DJANGO_DEBUG", "true").lower() == "true"
 
-ALLOWED_HOSTS = []
+# Chave padrão apenas para desenvolvimento local.
+# Em produção, defina a variável de ambiente DJANGO_SECRET_KEY.
+SECRET_KEY = os.environ.get(
+    "DJANGO_SECRET_KEY",
+    "django-insecure-nuarte-local-development-key-change-before-deploy-2026",
+)
+
+if not DEBUG and not os.environ.get("DJANGO_SECRET_KEY"):
+    raise RuntimeError("Defina DJANGO_SECRET_KEY antes de iniciar em produção.")
+
+ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1],testserver").split(",")
 
 
 # Application definition
