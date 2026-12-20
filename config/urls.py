@@ -24,7 +24,7 @@ urlpatterns = [
     ),
 
     path("registro/",
-        include(
+        include((
             [
                 path("login/",
                     auth_views.LoginView.as_view(
@@ -53,9 +53,9 @@ urlpatterns = [
                     name="password_change_done"
                 ),
             ],
-            namespace="registro"
+            "registro"
+            ), namespace="registro")
         )
-    ),
 ]
 
 if settings.DEBUG:

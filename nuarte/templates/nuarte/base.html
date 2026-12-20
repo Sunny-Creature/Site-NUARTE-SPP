@@ -14,16 +14,16 @@
     <!---- HEADER ---->
     <header class="site-header">
         <div class="brand-area">
-            <a class="brand-pill" href="{% url 'index' %}" aria-label="página principal">
+            <a class="brand-pill" href="{% url 'nuarte:index' %}" aria-label="página principal">
                 <img src="{% static 'nuarte/img/logo-nuarte.png' %}" id="logo-nuarte">
             </a>
         </div>
         <nav class="main-nav" aria-label="navegação principal">
             <div class="container-fluid nav-inner">
-                <a href="{% url 'historia' %}">HISTÓRIA</a>
-                <a href="{% url 'grupos' %}">GRUPOS</a>
-                <a href="{% url 'eventos' %}">EVENTOS</a>
-                <a href="{% url 'contatos' %}">CONTATOS</a>
+                <a href="{% url 'nuarte:historia' %}">HISTÓRIA</a>
+                <a href="{% url 'nuarte:grupos' %}">GRUPOS</a>
+                <a href="{% url 'nuarte:eventos' %}">EVENTOS</a>
+                <a href="{% url 'nuarte:contatos' %}">CONTATOS</a>
             </div>
         </nav>
     </header>
