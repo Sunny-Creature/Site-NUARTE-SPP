@@ -4,11 +4,10 @@
         "pk": 1,
         "fields": {
             "titulo": "Evento de karaoke na área de vivência do IFRN",
-            "descricao": "Evento que promove a cultura do karaoke na comunidade acadêmica. Pessoas de todas as idades são bem-vindas para participar.",
+            "descricao": "Evento que promove a cultura do karaoke na comunidade acadêmica. Pessoas de todas as idades são bem-vindas para participar.\nHorário informado: 15:00 | Local informado: Área de vivência do IFRN",
             "data": "2026-11-15",
-            "hora": "15:00",
-            "local": "Área de vivência do IFRN",
-            "imagem": "nuarte/karaoke.png"
+            "imagem": "",
+            "link": ""
         }
     }
 ]

@@ -1,4 +1,4 @@
-// COORDENADORES
+// - - - - COORDENADORES - - - -
 
 async function listarCoordenadores() {
     return requisicaoAJAX("/dashboard/ajax/coordenadores/");
@@ -24,7 +24,7 @@ async function removerCoordenador(id) {
     });
 }
 
-// GRUPOS
+// - - - - GRUPOS - - - -
 
 async function listarGrupos() {
     return requisicaoAJAX("/dashboard/ajax/grupos/");
@@ -50,7 +50,7 @@ async function removerGrupo(id) {
     });
 }
 
-// HISTÓRIA
+// - - - - HISTÓRIA - - - -
 
 async function listarHistorias() {
     return requisicaoAJAX("/dashboard/ajax/historias/");
@@ -76,7 +76,7 @@ async function removerHistoria(id) {
     });
 }
 
-// USUÁRIOS
+// - - - - USUÁRIOS - - - -
 
 async function listarUsuarios() {
     return requisicaoAJAX("/dashboard/ajax/usuarios/");
@@ -102,7 +102,7 @@ async function removerUsuario(id) {
     });
 }
 
-// CONTATOS
+// - - - - CONTATOS - - - -
 
 async function listarContatos() {
     return requisicaoAJAX("/dashboard/ajax/contatos/");

@@ -1,4 +1,6 @@
 from django import forms
+from django.db import transaction
+from .perfis import grupo_bolsistas
 from django.contrib.auth.forms import (UserCreationForm, UserChangeForm,)
 from .models import Usuario
 
@@ -21,6 +23,14 @@ class UsuarioCreationForm(UserCreationForm):
                 "Este e-mail já está cadastrado."
             )
         return email
+
+
+    @transaction.atomic
+    def save(self, commit=True):
+        usuario = super().save(commit=commit)
+        if commit:
+            usuario.groups.add(grupo_bolsistas())
+        return usuario
 
 
 class UsuarioForm(forms.ModelForm):

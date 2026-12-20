@@ -8,9 +8,7 @@
             <h1 class="h2">Dashboard NUARTE</h1>
             <p class="text-muted mb-0">Gerenciamento de conteúdo do sistema.</p>
         </div>
-        <span class="badge text-bg-success">
-            Painel administrativo
-        </span>
+        <span class="badge text-bg-success">{% if user.is_superuser %}Administrador{% else %}Equipe NUARTE{% endif %}</span>
     </header>
 
     <div class="row g-3 mb-4">
@@ -18,7 +16,7 @@
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h6>Eventos</h6>
-                    <h3>{{ dados.eventos }}</h3>
+                    <h3 data-contagem="eventos">{{ dados.eventos }}</h3>
                 </div>
             </div>
         </div>
@@ -26,7 +24,7 @@
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h6>Grupos</h6>
-                    <h3>{{ dados.grupos }}</h3>
+                    <h3 data-contagem="grupos">{{ dados.grupos }}</h3>
                 </div>
             </div>
         </div>
@@ -34,7 +32,7 @@
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h6>Coordenadores</h6>
-                    <h3>{{ dados.coordenadores }}</h3>
+                    <h3 data-contagem="coordenadores">{{ dados.coordenadores }}</h3>
                 </div>
             </div>
         </div>
@@ -42,15 +40,16 @@
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h6>História</h6>
-                    <h3>{{ dados.historias }}</h3>
+                    <h3 data-contagem="historias">{{ dados.historias }}</h3>
                 </div>
             </div>
         </div>
+        {% if user.is_superuser %}
         <div class="col-md-4 col-lg-2">
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h6>Usuários</h6>
-                    <h3>{{ dados.usuarios }}</h3>
+                    <h3 data-contagem="usuarios">{{ dados.usuarios }}</h3>
                 </div>
             </div>
         </div>
@@ -58,10 +57,11 @@
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h6>Contatos</h6>
-                    <h3>{{ dados.contatos }}</h3>
+                    <h3 data-contagem="contatos">{{ dados.contatos }}</h3>
                 </div>
             </div>
         </div>
+        {% endif %}
     </div>
     
     <div class="card shadow-sm">
@@ -72,13 +72,13 @@
                     <h2 class="h5 mb-0">Gerenciar registros</h2>
                 </div>
                 <div class="col-md-4">
-                    <select id="recurso" class="form-select">
-                        <option value="eventos">Eventos</option>
-                        <option value="grupos">Grupos</option>
-                        <option value="coordenadores">Coordenadores</option>
-                        <option value="historias">História</option>
-                        <option value="usuarios">Usuários</option>
-                        <option value="contatos">Contatos recebidos</option>
+                    <select id="recurso" class="form-select" aria-label="Recurso a gerenciar">
+                        {% if perms.nuarte.view_evento %}<option value="eventos" data-add="{{ perms.nuarte.add_evento|yesno:'true,false' }}" data-change="{{ perms.nuarte.change_evento|yesno:'true,false' }}" data-delete="{{ perms.nuarte.delete_evento|yesno:'true,false' }}">Eventos</option>{% endif %}
+                        {% if perms.nuarte.view_grupo %}<option value="grupos" data-add="{{ perms.nuarte.add_grupo|yesno:'true,false' }}" data-change="{{ perms.nuarte.change_grupo|yesno:'true,false' }}" data-delete="{{ perms.nuarte.delete_grupo|yesno:'true,false' }}">Grupos</option>{% endif %}
+                        {% if perms.nuarte.view_coordenador %}<option value="coordenadores" data-add="{{ perms.nuarte.add_coordenador|yesno:'true,false' }}" data-change="{{ perms.nuarte.change_coordenador|yesno:'true,false' }}" data-delete="{{ perms.nuarte.delete_coordenador|yesno:'true,false' }}">Coordenadores</option>{% endif %}
+                        {% if perms.nuarte.view_historia %}<option value="historias" data-add="{{ perms.nuarte.add_historia|yesno:'true,false' }}" data-change="{{ perms.nuarte.change_historia|yesno:'true,false' }}" data-delete="{{ perms.nuarte.delete_historia|yesno:'true,false' }}">História</option>{% endif %}
+                        {% if user.is_superuser and perms.usuarios.view_usuario %}<option value="usuarios" data-add="{{ perms.usuarios.add_usuario|yesno:'true,false' }}" data-change="{{ perms.usuarios.change_usuario|yesno:'true,false' }}" data-delete="{{ perms.usuarios.delete_usuario|yesno:'true,false' }}">Bolsistas e usuários</option>{% endif %}
+                        {% if user.is_superuser and perms.nuarte.view_contato %}<option value="contatos" data-add="{{ perms.nuarte.add_contato|yesno:'true,false' }}" data-change="{{ perms.nuarte.change_contato|yesno:'true,false' }}" data-delete="{{ perms.nuarte.delete_contato|yesno:'true,false' }}">Contatos recebidos</option>{% endif %}
                     </select>
                 </div>
 
@@ -88,7 +88,7 @@
             </div>
         </div>
         <div class="card-body">
-            <div id="mensagem" class="mb-3"></div>
+            <div id="mensagem" class="mb-3" aria-live="polite"></div>
             <div id="carregando" class="text-muted">
                 Carregando registros...
             </div>
@@ -104,10 +104,12 @@
         </h2>
 
         <form id="formCrud" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div id="erroFormulario" role="alert"></div>
             <div id="camposFormulario"></div>
             <div class="d-flex justify-content-end gap-2 mt-4">
                 <button type="button" id="btnCancelar" class="btn btn-secondary">Cancelar</button>
-                <button type="submit"class="btn btn-primary">Salvar</button>
+                <button type="submit" class="btn btn-primary">Salvar</button>
             </div>
         </form>
     </div>

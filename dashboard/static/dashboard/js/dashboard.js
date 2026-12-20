@@ -6,7 +6,7 @@ const CONFIGURACAO = {
         campos: [
             { nome: "titulo", label: "Título", tipo: "text" },
             { nome: "descricao", label: "Descrição", tipo: "textarea" },
-            { nome: "imagem", label: "Imagem", tipo: "file", required: true },
+            { nome: "imagem", label: "Imagem", tipo: "file" },
             { nome: "data", label: "Data", tipo: "date" },
             { nome: "link", label: "Link", tipo: "url" }
         ]
@@ -19,7 +19,7 @@ const CONFIGURACAO = {
         campos: [
             { nome: "nome", label: "Nome", tipo: "text" },
             { nome: "descricao", label: "Descrição", tipo: "textarea" },
-            { nome: "icone", label: "Ícone", tipo: "file", required: true },
+            { nome: "icone", label: "Ícone", tipo: "file" },
             { nome: "imagem", label: "Imagem", tipo: "file" }
         ]
     },
@@ -31,7 +31,7 @@ const CONFIGURACAO = {
         campos: [
             { nome: "nome", label: "Nome", tipo: "text" },
             { nome: "biografia", label: "Biografia", tipo: "textarea" },
-            { nome: "icone", label: "Ícone", tipo: "file", required: true }
+            { nome: "icone", label: "Ícone", tipo: "file" }
         ]
     },
 
@@ -76,7 +76,8 @@ const CONFIGURACAO = {
     }
 };
 
-let recursoAtual = "eventos";
+let recursoAtual = "";
+let versaoCarregamento = 0;
 let registroAtual = null;
 
 function escaparHTML(valor) {
@@ -99,17 +100,28 @@ function mostrarMensagem(texto, tipo = "success") {
     `;
 }
 
+function temPermissao(acao) {
+    return document.getElementById("recurso").selectedOptions[0]?.dataset[acao] === "true";
+}
+
 async function carregarRegistros() {
+    const versao = ++versaoCarregamento;
     const configuracao = CONFIGURACAO[recursoAtual];
 
     const tabela = document.getElementById("tabela");
     const carregando = document.getElementById("carregando");
     const botaoNovo = document.getElementById("btnNovo");
 
+    if (!configuracao) {
+        carregando.style.display = "none";
+        botaoNovo.style.display = "none";
+        tabela.textContent = "Nenhum recurso disponível para este perfil.";
+        return;
+    }
     carregando.style.display = "block";
     tabela.innerHTML = "";
 
-    botaoNovo.style.display = configuracao.somenteLeitura
+    botaoNovo.style.display = (configuracao.somenteLeitura || !temPermissao("add"))
         ? "none"
         : "block";
 
@@ -118,12 +130,16 @@ async function carregarRegistros() {
 
         const registros = resposta[configuracao.chave] || [];
 
-        tabela.innerHTML = gerarTabela(registros, configuracao);
+        if (versao === versaoCarregamento) {
+            tabela.innerHTML = gerarTabela(registros, configuracao);
+            const contador = document.querySelector(`[data-contagem="${recursoAtual}"]`);
+            if (contador) contador.textContent = registros.length;
+        }
 
     } catch (erro) {
-        mostrarMensagem(erro.message, "danger");
+        if (versao === versaoCarregamento) mostrarMensagem(erro.message, "danger");
     } finally {
-        carregando.style.display = "none";
+        if (versao === versaoCarregamento) carregando.style.display = "none";
     }
 }
 
@@ -151,7 +167,7 @@ function gerarTabela(registros, configuracao) {
         }
     });
 
-    if (!configuracao.somenteLeitura) {
+    if (!configuracao.somenteLeitura && (temPermissao("change") || temPermissao("delete"))) {
         html += "<th>Ações</th>";
     }
 
@@ -174,24 +190,28 @@ function gerarTabela(registros, configuracao) {
             html += `<td>${escaparHTML(valor)}</td>`;
         });
 
-        if (!configuracao.somenteLeitura) {
+        if (!configuracao.somenteLeitura && (temPermissao("change") || temPermissao("delete"))) {
+            if (registro.is_superuser) {
+                html += '<td>Administrador</td>';
+            } else {
             html += `
                 <td class="text-nowrap">
+                    ${temPermissao("change") ? `
                     <button
                         class="btn btn-sm btn-warning"
                         onclick="abrirEdicao(${registro.id})"
                     >
                         Editar
-                    </button>
-
-                    <button
+                    </button>` : ""}
+                    ${temPermissao("delete") ? `<button
                         class="btn btn-sm btn-danger"
                         onclick="excluirRegistro(${registro.id})"
                     >
                         Excluir
-                    </button>
+                    </button>` : ""}
                 </td>
             `;
+            }
         }
 
         html += "</tr>";
@@ -208,7 +228,7 @@ function gerarCamposFormulario(registro = null) {
     let html = "";
 
     configuracao.campos.forEach(campo => {
-        if (campo.apenasNovo && registro) {
+        if ((campo.apenasNovo && registro) || (campo.nome === "is_active" && !registro)) {
             return;
         }
 
@@ -216,17 +236,19 @@ function gerarCamposFormulario(registro = null) {
             ? registro[campo.nome] ?? ""
             : "";
 
-        const obrigatorio = campo.required && !registro
+        const obrigatorio = ((campo.tipo === "file" && campo.required && !registro) ||
+            (campo.tipo !== "file" && campo.tipo !== "checkbox" && !["link","first_name","last_name"].includes(campo.nome)))
             ? "required"
             : "";
 
         html += `<div class="mb-3">`;
-        html += `<label class="form-label">${escaparHTML(campo.label)}</label>`;
+        html += `<label for="campo-${campo.nome}" class="form-label">${escaparHTML(campo.label)}</label>`;
 
         if (campo.tipo === "textarea") {
             html += `
                 <textarea
                     class="form-control"
+                    id="campo-${campo.nome}"
                     name="${campo.nome}"
                     rows="3"
                     ${obrigatorio}
@@ -238,7 +260,8 @@ function gerarCamposFormulario(registro = null) {
                     <input
                         class="form-check-input"
                         type="checkbox"
-                        name="${campo.nome}"
+                        id="campo-${campo.nome}"
+                    name="${campo.nome}"
                         ${valor ? "checked" : ""}
                     >
                 </div>
@@ -248,6 +271,8 @@ function gerarCamposFormulario(registro = null) {
                 <input
                     class="form-control"
                     type="${campo.tipo}"
+                    ${campo.tipo === "file" ? 'accept="image/*"' : ""}
+                    id="campo-${campo.nome}"
                     name="${campo.nome}"
                     ${campo.tipo !== "file" && campo.tipo !== "password"
                         ? `value="${escaparHTML(valor)}"`
@@ -272,10 +297,13 @@ function gerarCamposFormulario(registro = null) {
 }
 
 function abrirNovo() {
+    if (!temPermissao("add")) return;
     registroAtual = null;
+    document.getElementById("erroFormulario").textContent = "";
+    document.getElementById("erroFormulario").className = "";
 
     document.getElementById("tituloFormulario").textContent =
-        `Novo ${CONFIGURACAO[recursoAtual].titulo}`;
+        `Novo registro — ${CONFIGURACAO[recursoAtual].titulo}`;
 
     document.getElementById("camposFormulario").innerHTML =
         gerarCamposFormulario();
@@ -284,6 +312,10 @@ function abrirNovo() {
 }
 
 async function abrirEdicao(id) {
+    if (!temPermissao("change")) return;
+    document.getElementById("erroFormulario").textContent = "";
+    document.getElementById("erroFormulario").className = "";
+    const recurso = recursoAtual;
     const configuracao = CONFIGURACAO[recursoAtual];
 
     try {
@@ -291,6 +323,7 @@ async function abrirEdicao(id) {
 
         const registros = resposta[configuracao.chave] || [];
 
+        if (recurso !== recursoAtual) return;
         registroAtual = registros.find(registro => registro.id === id);
 
         if (!registroAtual) {
@@ -298,7 +331,7 @@ async function abrirEdicao(id) {
         }
 
         document.getElementById("tituloFormulario").textContent =
-            `Editar ${configuracao.titulo}`;
+            `Editar registro — ${configuracao.titulo}`;
 
         document.getElementById("camposFormulario").innerHTML =
             gerarCamposFormulario(registroAtual);
@@ -320,7 +353,7 @@ async function salvarRegistro(evento) {
 
     // Garante que checkbox desmarcado seja enviado como falso.
     configuracao.campos.forEach(campo => {
-        if (campo.tipo === "checkbox") {
+        if (campo.tipo === "checkbox" && formulario.elements[campo.nome]) {
             dados.set(
                 campo.nome,
                 formulario.elements[campo.nome].checked ? "on" : ""
@@ -332,6 +365,11 @@ async function salvarRegistro(evento) {
         ? `${configuracao.url}${registroAtual.id}/editar/`
         : `${configuracao.url}criar/`;
 
+    const botaoSalvar = formulario.querySelector('button[type="submit"]');
+    botaoSalvar.disabled = true;
+    const erroFormulario = document.getElementById("erroFormulario");
+    erroFormulario.textContent = "";
+    erroFormulario.className = "";
     try {
         await requisicaoAJAX(url, {
             method: "POST",
@@ -345,11 +383,15 @@ async function salvarRegistro(evento) {
         await carregarRegistros();
 
     } catch (erro) {
-        mostrarMensagem(erro.message, "danger");
+        erroFormulario.className = "alert alert-danger";
+        erroFormulario.textContent = erro.message;
+    } finally {
+        botaoSalvar.disabled = false;
     }
 }
 
 async function excluirRegistro(id) {
+    if (!temPermissao("delete")) return;
     if (!confirm("Deseja realmente excluir este registro?")) {
         return;
     }
@@ -390,5 +432,6 @@ document.addEventListener("DOMContentLoaded", () => {
         salvarRegistro
     );
 
+    recursoAtual = document.getElementById("recurso").value;
     carregarRegistros();
 });

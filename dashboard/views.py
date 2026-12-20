@@ -10,6 +10,7 @@ from nuarte.models import Contato, Coordenador, Evento, Grupo, Historia
 from usuarios.models import Usuario
 from dashboard.forms import FormCoordenador, FormEvento, FormGrupo, FormHistoria, FormUsuario
 from usuarios.forms import UsuarioCreationForm
+from usuarios.perfis import pode_acessar_painel, somente_administrador
 
 def resposta_formulario(form):
     return JsonResponse({"erros": form.errors.get_json_data()}, status=400)
@@ -17,18 +18,16 @@ def resposta_formulario(form):
 @login_required
 @ensure_csrf_cookie
 def dashboard(request):
-    if not request.user.is_staff:
-        return JsonResponse(
-            {"erro": "Acesso restrito à equipe administrativa."},
-            status=403
-        )
+    if not pode_acessar_painel(request.user):
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied
     dados = {
         "coordenadores": Coordenador.objects.count(),
         "eventos": Evento.objects.count(),
         "grupos": Grupo.objects.count(),
-        "usuarios": Usuario.objects.count(),
-        "historia": Historia.objects.count(),
-        "contatos": Contato.objects.count(),
+        "usuarios": Usuario.objects.count() if request.user.is_superuser else None,
+        "historias": Historia.objects.count(),
+        "contatos": Contato.objects.count() if request.user.is_superuser else None,
     }
     return render(
         request,
@@ -41,11 +40,11 @@ def dashboard(request):
 @permission_required("nuarte.view_coordenador", raise_exception=True)
 @require_http_methods(["GET"])
 def listar_coordenadores(request):
-    dados = list(
-        Coordenador.objects.values(
-            "id", "nome", "biografia"
-        )
-    )
+    dados = [
+        {"id": c.id, "nome": c.nome, "biografia": c.biografia,
+         "icone": c.icone.url if c.icone else None}
+        for c in Coordenador.objects.order_by("id")
+    ]
     return JsonResponse({"coordenadores": dados})
 
 @login_required
@@ -177,6 +176,8 @@ def listar_grupos(request):
             "id": grupo.id,
             "nome": grupo.nome,
             "descricao": grupo.descricao,
+            "icone": grupo.icone.url if grupo.icone else None,
+            "imagem": grupo.imagem.url if grupo.imagem else None,
         }
         for grupo in grupos
     ]
@@ -266,6 +267,7 @@ def editar_historia(request, id):
 
 # USUÁRIOS
 @login_required
+@somente_administrador
 @permission_required("usuarios.view_usuario", raise_exception=True)
 @require_http_methods(["GET"])
 def listar_usuarios(request):
@@ -278,6 +280,7 @@ def listar_usuarios(request):
             "last_name": usuario.last_name,
             "email": usuario.email,
             "is_active": usuario.is_active,
+            "is_superuser": usuario.is_superuser,
             "icone_usuario": (
                 usuario.icone_usuario.url
                 if usuario.icone_usuario
@@ -289,6 +292,7 @@ def listar_usuarios(request):
     return JsonResponse({"usuarios": dados})
 
 @login_required
+@somente_administrador
 @permission_required("usuarios.add_usuario", raise_exception=True)
 @require_http_methods(["POST"])
 def novo_usuario(request):
@@ -300,6 +304,7 @@ def novo_usuario(request):
     return resposta_formulario(form)
 
 @login_required
+@somente_administrador
 @permission_required("usuarios.view_usuario", raise_exception=True)
 @require_http_methods(["GET"])
 def detalhar_usuario(request, id_usuario):
@@ -314,22 +319,27 @@ def detalhar_usuario(request, id_usuario):
     })
 
 @login_required
+@somente_administrador
 @permission_required("usuarios.change_usuario", raise_exception=True)
 @require_http_methods(["POST"])
 def editar_usuario(request, id_usuario):
     usuario = get_object_or_404(Usuario, id=id_usuario)
-    form = FormUsuario(request.POST, request.FILES, instance=usuario
-    )
+    form = FormUsuario(request.POST, request.FILES, instance=usuario)
+    if usuario.is_superuser:
+        return JsonResponse({"erro": "Edite administradores pelo admin do Django."}, status=403)
     if form.is_valid():
         form.save()
         return JsonResponse({"mensagem": "Usuário atualizado."})
     return resposta_formulario(form)
 
 @login_required
+@somente_administrador
 @permission_required("usuarios.delete_usuario", raise_exception=True)
 @require_http_methods(["POST"])
 def remover_usuario(request, id_usuario):
     usuario = get_object_or_404(Usuario, id=id_usuario)
+    if usuario.is_superuser:
+        return JsonResponse({"erro": "Não é possível excluir administradores pelo painel."}, status=403)
     if usuario.id == request.user.id:
         return JsonResponse({"erro": "Você não pode remover sua própria conta."}, status=400)
     usuario.delete()
@@ -442,8 +452,8 @@ def ajax_excluir_grupo(request, id):
 @require_GET
 @login_required
 @permission_required("nuarte.view_historia", raise_exception=True)
-def ajax_historia(request):
-    history = Historia.objects.all().order_by("id")
+def ajax_listar_historias(request):
+    historias = Historia.objects.all().order_by("id")
     dados = [
         {
             "id": historia.id,
@@ -451,15 +461,50 @@ def ajax_historia(request):
             "descricao": historia.descricao,
             "imagem": historia.imagem.url if historia.imagem else None,
         }
-        for historia in history
+        for historia in historias
     ]
-    return JsonResponse({
-        "historia": dados
-    })
+    return JsonResponse({"historias": dados})
 
+
+@require_POST
 @login_required
+@permission_required("nuarte.add_historia", raise_exception=True)
+def ajax_criar_historia(request):
+    form = FormHistoria(request.POST, request.FILES)
+    if form.is_valid():
+        historia = form.save()
+        return JsonResponse({
+            "sucesso": True,
+            "mensagem": "História cadastrada com sucesso!",
+            "id": historia.id,
+        }, status=201)
+    return resposta_formulario(form)
+
+@require_POST
+@login_required
+@permission_required("nuarte.change_historia", raise_exception=True)
 def ajax_editar_historia(request, id):
-    return editar_historia(request, id)
+    historia = get_object_or_404(Historia, id=id)
+    form = FormHistoria(request.POST, request.FILES, instance=historia)
+    if form.is_valid():
+        form.save()
+        return JsonResponse({
+            "sucesso": True,
+            "mensagem": "História atualizada com sucesso!",
+        })
+    return resposta_formulario(form)
+
+
+@require_POST
+@login_required
+@permission_required("nuarte.delete_historia", raise_exception=True)
+def ajax_excluir_historia(request, id):
+    historia = get_object_or_404(Historia, id=id)
+    historia.delete()
+    return JsonResponse({
+        "sucesso": True,
+        "mensagem": "História excluída com sucesso!",
+    })
 
 def ajax_listar_usuarios(request):
     return listar_usuarios(request)
@@ -483,6 +528,7 @@ def ajax_criar_contato(request):
     return resposta_formulario(form)
 @require_GET
 @login_required
+@somente_administrador
 @permission_required("nuarte.view_contato", raise_exception=True)
 def ajax_listar_contatos(request):
     contatos = Contato.objects.all().order_by("-data_envio", "-hora_envio")

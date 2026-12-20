@@ -3,9 +3,9 @@
         "model": "nuarte.Historia",
         "pk": 1,
         "fields": {
-            "titulo": "Fundação do Núcleo de Arte e Cultura da SPP",
             "descricao": "O Núcleo de Arte e Cultura do Instituto Federal do Rio Grande do Norte foi fundado em 2015 com o objetivo de promover atividades culturais e artísticas.",
-            "imagem": "nuarte/fundacao.png"
+            "imagem": "",
+            "resumo": "Fundação do Núcleo de Arte e Cultura da SPP"
         }
     }
 ]

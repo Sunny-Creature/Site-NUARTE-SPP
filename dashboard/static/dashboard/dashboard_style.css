@@ -1,0 +1,10 @@
+body { color:#25343a; }
+.dashboard-nav { background:#215968; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; padding:.8rem clamp(1rem,4vw,3rem); }
+.dashboard-nav img { display:block; width:112px; border-radius:.4rem; background:#fff; padding:.2rem; }
+.dashboard-nav nav { display:flex; gap:1rem; align-items:center; flex-wrap:wrap; }
+.dashboard-nav nav a { color:#fff; text-decoration:none; font-weight:600; }
+.dashboard-nav form { margin:0; }
+dialog { max-height:90vh; overflow:auto; }
+dialog::backdrop { background:rgba(20,30,35,.6); }
+.card h3 { color:#215968; }
+.table td { max-width:300px; overflow-wrap:anywhere; }

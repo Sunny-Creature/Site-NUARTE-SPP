@@ -1,35 +1,14 @@
 {% extends "nuarte/base.html" %}
-{% load static crispy_forms_filters %}
-
-{% block title %}- Login{% endblock title %}
-
+{% load crispy_forms_filters %}
+{% block title %}— Entrar{% endblock %}
 {% block content %}
-<div id="layoutAuthentication">
-    <div id="layoutAuthentication_content">
-        <main>
-            <div class="container">
-                <div class="row justify-content-center">
-                    <div class="col-lg-5">
-                        <div class="card shadow-lg border-0 rounded-lg mt-5">
-                            <div class="card-header"><h3 class="text-center font-weight-light my-4">{% block page_title %}{% endblock %}</h3></div>
-                            <div class="card-body">
-                                <form method="POST">
-                                    {% csrf_token %}
-                                    {{ form | crispy }}
-                                    <div class="col-12">
-                                        <button type="submit" class="btn btn-primary">Entrar</button>
-                                    </div>
-                                </form>
-                            </div>
-                            <div class="card-footer text-center py-3">
-                                {% block footer_links %}
-                                {% endblock footer_links %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </main>
-    </div>
-</div>
+<div class="container"><section class="auth-card">
+    <h1>Acesso à equipe</h1>
+    <p>Entre com seu e-mail e senha.</p>
+    <form method="post">
+        {% csrf_token %}{{ form|crispy }}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button type="submit" class="btn btn-nuarte">Entrar</button>
+    </form>
+</section></div>
 {% endblock %}

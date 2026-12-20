@@ -1,40 +1,15 @@
 {% extends "nuarte/base.html" %}
 {% load static %}
 
-{% block title %}- Perfil{% endblock %}
+{% block title %}— Perfil{% endblock %}
 
 {% block content %}
-<div class="container mt-5">
-  <div class="card mx-auto text-center p-4" style="max-width: 600px;">
-    <div class="card-body">
-      {% if user.avatar %} 
-      <img src="{{ user.avatar.url }}" alt="Avatar" width="150" height="150" class="object-fit-cover rounded-circle mb-3">
-      {% else %}
-      <img src="{% static 'img/placeholder/avatar.png' %}" alt="Avatar" width="150" height="150" class="object-fit-cover rounded-circle mb-3">
-      {% endif %}
-      <h4 class="mb-3">{{ user.first_name|default:'---' }}</h4>
-      <div class="row text-start">
-        <div class="col-12 col-md-6 mb-2">
-          <strong>Nome:</strong> {{ user.first_name|default:'---' }}
-        </div>
-        <div class="col-12 col-md-6 mb-2">
-          <strong>Sobrenome:</strong> {{ user.last_name|default:'-' }}
-        </div>
-        <div class="col-12 col-md-6 mb-2">
-          <strong>Data de Nascimento:</strong> {{ user.nascimento|default:'---' }}
-        </div>
-        <div class="col-12 col-md-6 mb-2">
-          <strong>Idade:</strong> {{ user.idade|default:'--' }}
-        </div>
-        <div class="col-12 col-md-6 mb-2">
-          <strong>Email:</strong> {{ user.email|default:'---' }}
-        </div>
-        <div class="col-12 col-md-6 mb-2">
-          <strong>Usuário:</strong> {{ user.username }}
-        </div>
-      </div>
-      <a href="{% url 'editar-perfil' %}" class="btn btn-primary w-75 mt-3">Editar</a>
-    </div>
-  </div>
-</div>
+<div class="container"><section class="auth-card">
+    <h1>Meu perfil</h1>
+    {% if user.icone_usuario %}<img class="person-photo mb-3" src="{{ user.icone_usuario.url }}" alt="Foto de perfil">
+    {% else %}<img class="person-photo mb-3" src="{% static 'nuarte/placeholder/icone-usuario.png' %}" alt="Foto de perfil padrão">{% endif %}
+    <dl><dt>Nome</dt><dd>{{ user.get_full_name|default:user.username }}</dd><dt>E-mail</dt><dd>{{ user.email }}</dd><dt>Usuário</dt><dd>{{ user.username }}</dd></dl>
+    <a href="{% url 'usuarios:editar-perfil' %}" class="btn btn-nuarte">Editar perfil</a>
+    <a href="{% url 'registro:password_change' %}" class="btn btn-outline-secondary">Alterar senha</a>
+</section></div>
 {% endblock %}

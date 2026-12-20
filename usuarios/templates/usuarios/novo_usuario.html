@@ -1,1 +1,13 @@
-{% extends 'registro/base.html' %}
+{% extends "nuarte/base.html" %}
+{% load crispy_forms_filters %}
+{% block title %}— Cadastro de bolsista{% endblock %}
+{% block content %}
+<div class="container"><section class="auth-card">
+    <h1>Cadastro de bolsista</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}{{ form|crispy }}
+        <button class="btn btn-nuarte" type="submit">Cadastrar bolsista</button>
+        <a class="btn btn-outline-secondary" href="{% url 'dashboard:dashboard' %}">Cancelar</a>
+    </form>
+</section></div>
+{% endblock %}

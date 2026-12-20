@@ -1,24 +1,26 @@
 {% extends "nuarte/base.html" %}
-{% load static %}
-{% load crispy_forms_filters %}
-{% block title %}- Eventos{% endblock %}
-
-    {% block content %}
-        <h1>EVENTOS</h1>
-        <div class="container">
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-3">
-        {% for evento in eventos %}
-            <div class="col">
-            <div class="card" style="width: 18rem;">
-                <img src="{{ event.img_evento.url }}" class="card-img-top" alt="...">
-                <div class="card-body">
-                    <h5 class="card-title">{{ evento.titulo_evento }}</h5>
-                    <p class="card-text">{{ evento.desc_evento }} {{ evento.data }}</p>
-                    <a href="{{ evento.sobre }}" class="btn btn-primary">Saiba mais</a>
-                </div>
-            </div>
-        </div>
-        {% endfor %}
+{% block title %}— Eventos{% endblock %}
+{% block content %}
+<section class="page-section container">
+    <h1>Eventos</h1>
+    <h2>Próximos eventos</h2>
+    <div class="event-grid">
+    {% for evento in futuros %}{% include "nuarte/partials/evento.html" %}{% empty %}<p class="empty">Nenhum evento futuro cadastrado.</p>{% endfor %}
     </div>
+    {% if futuros.has_other_pages %}<nav class="page-nav" aria-label="Páginas de próximos eventos">
+    {% if futuros.has_previous %}<a href="?futuros={{ futuros.previous_page_number }}&amp;passados={{ passados.number }}">Anterior</a>{% endif %}
+    <span>Página {{ futuros.number }} de {{ futuros.paginator.num_pages }}</span>
+    {% if futuros.has_next %}<a href="?futuros={{ futuros.next_page_number }}&amp;passados={{ passados.number }}">Próxima</a>{% endif %}
+    </nav>{% endif %}
+    <h2 class="mt-5">Eventos realizados</h2>
+    <div class="event-grid">
+    {% for evento in passados %}{% include "nuarte/partials/evento.html" %}{% empty %}<p class="empty">Nenhum evento realizado cadastrado.</p>{% endfor %}
     </div>
-    {% endblock %}
+    {% if passados.has_other_pages %}<nav class="page-nav" aria-label="Páginas de eventos realizados">
+    {% if passados.has_previous %}<a href="?futuros={{ futuros.number }}&amp;passados={{ passados.previous_page_number }}">Anterior</a>{% endif %}
+    <span>Página {{ passados.number }} de {{ passados.paginator.num_pages }}</span>
+    {% if passados.has_next %}<a href="?futuros={{ futuros.number }}&amp;passados={{ passados.next_page_number }}">Próxima</a>{% endif %}
+    </nav>{% endif %}
+    {% if sem_data %}<h2 class="mt-5">Eventos sem data definida</h2><div class="event-grid">{% for evento in sem_data %}{% include "nuarte/partials/evento.html" %}{% endfor %}</div>{% endif %}
+</section>
+{% endblock %}

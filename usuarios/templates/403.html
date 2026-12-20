@@ -1,3 +1,9 @@
-<h1>403</h1>
+{% extends "nuarte/base.html" %}
+{% block title %}— Acesso restrito{% endblock %}
 
-<p>Você não tem permissão para acessar esta página. Saia daqui.</p>
+{% block content %}
+<div class="container"><section class="auth-card">
+<h1>Acesso restrito</h1><p>Seu perfil não possui permissão para acessar este recurso.</p>
+<a href="{% url 'nuarte:index' %}" class="btn btn-nuarte">Voltar ao início</a>
+</section></div>
+{% endblock %}

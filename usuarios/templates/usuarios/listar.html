@@ -1,0 +1,11 @@
+{% extends "nuarte/base.html" %}
+{% block title %}— Usuários{% endblock %}
+{% block content %}
+<section class="container page-section">
+<h1>Usuários</h1><a class="btn btn-nuarte mb-3" href="{% url 'usuarios:cadastro' %}">Cadastrar bolsista</a>
+<div class="table-responsive"><table class="table table-light"><thead><tr><th>Usuário</th><th>E-mail</th><th>Perfil</th></tr></thead><tbody>
+{% for usuario in usuarios %}<tr><td>{{ usuario.username }}</td><td>{{ usuario.email }}</td><td>{% if usuario.is_superuser %}Administrador{% else %}{{ usuario.groups.all|join:", "|default:"Sem grupo" }}{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<a href="{% url 'dashboard:dashboard' %}">Voltar ao painel</a>
+</section>
+{% endblock %}

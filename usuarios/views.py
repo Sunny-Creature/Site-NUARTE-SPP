@@ -4,9 +4,12 @@ from django.http import JsonResponse
 from django.contrib.auth.decorators import (login_required, permission_required,)
 from django.contrib.auth import get_user_model
 from .forms import (UsuarioCreationForm, UsuarioChangeForm,)
+from .perfis import somente_administrador
 
 Usuario = get_user_model()
 
+@login_required
+@somente_administrador
 def cadastro(request):
     if request.method == "POST":
         form = UsuarioCreationForm(
@@ -16,7 +19,7 @@ def cadastro(request):
         if form.is_valid():
             form.save()
             messages.success(request, "Cadastro realizado com sucesso!")
-            return redirect("registro:login")
+            return redirect("dashboard:dashboard")
     else:
         form = UsuarioCreationForm()
     return render(request, "usuarios/novo_usuario.html",
@@ -50,12 +53,13 @@ def editar_perfil(request):
     )
 
 @login_required
+@somente_administrador
 @permission_required("usuarios.view_usuario", raise_exception=True)
 def usuarios(request):
     lista_usuarios = Usuario.objects.all().order_by("id")
     return render(
         request,
-        "dashboard/listar.html",
+        "usuarios/listar.html",
         {
             "usuarios": lista_usuarios,
             "titulo_pagina": "Usuários",

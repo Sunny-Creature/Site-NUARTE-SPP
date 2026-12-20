@@ -31,6 +31,12 @@ async function requisicaoAJAX(url, opcoes = {}) {
         credentials: "same-origin",
     });
 
+    if (resposta.redirected && resposta.url.includes("/registro/login/")) {
+        throw new Error("Sessão encerrada. Entre novamente no sistema.");
+    }
+    if (resposta.status === 403) {
+        throw new Error("Acesso negado. Verifique suas permissões ou atualize a página.");
+    }
     const tipo = resposta.headers.get("content-type") || "";
 
     if (!tipo.includes("application/json")) {
@@ -47,7 +53,7 @@ async function requisicaoAJAX(url, opcoes = {}) {
         throw new Error(
             typeof erros === "string"
                 ? erros
-                : JSON.stringify(erros || "Erro na requisição.")
+                : erros && typeof erros === "object" ? Object.entries(erros).map(([campo, mensagens]) => campo + ": " + (Array.isArray(mensagens) ? mensagens.map(m => m.message || m).join(", ") : mensagens)).join("; ") : "Erro na requisição."
         );
     }
 

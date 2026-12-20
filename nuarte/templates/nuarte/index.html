@@ -1,55 +1,46 @@
 {% extends "nuarte/base.html" %}
-{% load static %}
 {% load static crispy_forms_filters %}
-
-    {% block content %}
-    <img src="{% static 'nuarte/img/parede-nuarte.png' %}" id="nuarte-parede">
-    
-        <div class="nuarte-sobre">
-            <h1>NUARTE</h1>
-            <a href="{% url 'historia' %}"><p>Saiba mais</p></a>
-        </div>
-
-        <div class="nuarte-grupos">
-            <h1>CONHEÇA NOSSOS GRUPOS</h1>
-
-            {% for grupo in grupos %}
-                <ul>
-                    <li>
-                        <div class="nuarte-grupos-icones">
-                            {{ grupo.icone_grupo }}
-                        </div>
-                    </li>
-                    <li>{{ grupo.nome_grupo }}</li>
-                </ul></p>
-                <p></p>
-            {% endfor %}
-        </div>
-
-        <div class="nuarte-coordenadores">
-            <h1>COORDENADORES DO NUARTE</h1>
-
-            {% for coordenador in coordenadores %}
-                <ul>
-                    <li>
-                        <div class="nuarte-coordenadores-icones">
-                            {{ coordenador.nome_coordenador }}
-                        </div>
-                    </li>
-                    <li>{{ coordenador.icone_coordenador }}</li>
-                </ul>
-            {% endfor %}
-        </div>
-
-        <!-- forms para contato-->
-        <div class="nuarte-form-contato">
-            <img src="{% static 'nuarte/img/campus-spp.png' %}" id="campus-spp">
-            <h1>PARA DÚVIDAS, ENTRE EM CONTATO</h1>
-            <form method="POST" enctype="multipart/form-data" id="form-contato">
-                {% csrf_token %}
-                {{ form_contato | crispy }}
-                <input type="submit" value="Enviar" id="enviar-mensagem">
-            </form>
-        </div>
-
-    {% endblock %}
+{% block content %}
+<section class="hero">
+    <img class="hero-photo" src="{% static 'nuarte/img/parede-nuarte.png' %}" alt="Espaço do NUARTE no IFRN">
+    <div class="hero-copy">
+        <p class="hero-caption">Núcleo de Artes • IFRN São Paulo do Potengi</p>
+        <h1>NUARTE</h1>
+        <a class="btn btn-nuarte" href="{% url 'nuarte:historia' %}">Saiba mais</a>
+    </div>
+</section>
+<section class="page-section container">
+    <h2>Conheça nossos grupos</h2>
+    <div class="tile-grid">
+    {% for grupo in grupos %}
+        <a class="tile" href="{% url 'nuarte:grupos' %}#grupo-{{ grupo.id }}">
+            {% if grupo.icone %}<img class="tile-icon" src="{{ grupo.icone.url }}" alt="">{% else %}<span class="initial">{{ grupo.nome|slice:":1" }}</span>{% endif %}
+            <strong>{{ grupo.nome }}</strong>
+        </a>
+    {% empty %}<p class="empty">Os grupos serão apresentados aqui após o cadastro.</p>{% endfor %}
+    </div>
+</section>
+<section class="page-section container">
+    <h2>Coordenadores do NUARTE</h2>
+    <div class="tile-grid">
+    {% for coordenador in coordenadores %}
+        <article class="tile">
+            {% if coordenador.icone %}<img class="person-photo" src="{{ coordenador.icone.url }}" alt="Foto de {{ coordenador.nome }}">{% else %}<span class="initial">{{ coordenador.nome|slice:":1" }}</span>{% endif %}
+            <strong>{{ coordenador.nome }}</strong>
+            <p>{{ coordenador.biografia }}</p>
+        </article>
+    {% empty %}<p class="empty">Os coordenadores ainda não foram cadastrados.</p>{% endfor %}
+    </div>
+</section>
+<section id="contato" class="page-section container">
+    <h2>Para dúvidas, entre em contato</h2>
+    <div class="contact-panel">
+        <img src="{% static 'nuarte/img/campus-spp.png' %}" alt="Campus São Paulo do Potengi" class="contact-photo">
+        <form method="post" action="{% url 'nuarte:index' %}" id="form-contato">
+            {% csrf_token %}
+            {{ form_contato|crispy }}
+            <button class="btn btn-nuarte" type="submit">Enviar mensagem</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

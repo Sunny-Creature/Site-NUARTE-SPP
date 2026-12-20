@@ -5,20 +5,20 @@ from django.db import models
 class Coordenador(models.Model):
     nome = models.CharField(max_length=100)
     biografia = models.CharField(max_length=200)
-    icone = models.ImageField(upload_to="icones_coordenadores/")
+    icone = models.ImageField(upload_to="icones_coordenadores/", blank=True)
 
 class Grupo(models.Model):
     nome = models.CharField(max_length=30)
     descricao = models.TextField()
-    icone = models.ImageField(upload_to="icones_grupos/")
+    icone = models.ImageField(upload_to="icones_grupos/", blank=True)
     imagem = models.ImageField(upload_to="img_grupos/", blank=True)
 
 class Evento(models.Model):
     titulo = models.CharField(max_length=60)
     descricao = models.TextField()
-    imagem = models.ImageField(upload_to="img_eventos/")
+    imagem = models.ImageField(upload_to="img_eventos/", blank=True)
     data = models.DateField(null=True)
-    link = models.URLField(null=True) 
+    link = models.URLField(null=True, blank=True) 
 
 class Historia(models.Model):
     imagem = models.ImageField(upload_to="img_historia/", blank=True)

@@ -1,20 +1,26 @@
 {% extends "nuarte/base.html" %}
-{% load static %}
-{% load crispy_forms_filters %}
-{% block title %}- História{% endblock %}
-
-    {% block content %}
-    <main>
-        <section class="about" id="sobre"><div class="container-fluid">
-            <h1>SOBRE O NÚCLEO</h1>
-            <div class="row align-items-center about-row">
-            <div class="col-6 about-copy"><p>{{ historia.resumo }}</p></div>
-            <div class="col-6 about-image"><div class="photo-placeholder" role="img" aria-label="Imagem da sala de clube do desenho"></div></div>
-            </div></div></section>
-            <section class="history-copy"><div class="container"><p>{{ historia.descricao }}</p></div></section>
-            <section class="team" id="equipe"><div class="container"><h2>EQUIPE ATUAL</h2><div class="row justify-content-center team-row">
-            {% for coordenador in coordenadores %}
-            <div class="col-4 col-sm-3 col-md-2"><div class="member"><div class="team-photo" role="img" aria-label="Foto de Monique"></div><span>{{ coordenador.nome }}</span></div></div>
-            {% endfor %}
-        </main>
-    {% endblock %}
+{% block title %}— História{% endblock %}
+{% block content %}
+<section class="page-section container">
+    <h1>História do núcleo</h1>
+    <div class="content-stack">
+    {% for historia in historias %}
+        <article class="content-card">
+            {% if historia.imagem %}<div class="content-media"><img src="{{ historia.imagem.url }}" alt="Registro do NUARTE"></div>{% endif %}
+            <div class="content-copy"><h2>{{ historia.resumo }}</h2><p>{{ historia.descricao|linebreaksbr }}</p></div>
+        </article>
+    {% empty %}<p class="empty">A história do núcleo ainda não foi cadastrada.</p>{% endfor %}
+    </div>
+</section>
+<section class="page-section container">
+    <h2>Equipe atual</h2>
+    <div class="tile-grid">
+    {% for coordenador in coordenadores %}
+        <article class="tile">
+            {% if coordenador.icone %}<img class="person-photo" src="{{ coordenador.icone.url }}" alt="Foto de {{ coordenador.nome }}">{% else %}<span class="initial">{{ coordenador.nome|slice:":1" }}</span>{% endif %}
+            <strong>{{ coordenador.nome }}</strong><p>{{ coordenador.biografia }}</p>
+        </article>
+    {% empty %}<p class="empty">Nenhum coordenador cadastrado.</p>{% endfor %}
+    </div>
+</section>
+{% endblock %}

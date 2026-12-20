@@ -5,8 +5,9 @@ URL configuration for config project.
 from django.contrib import admin
 from django.conf import settings
 from django.conf.urls.static import static
-from django.urls import path, include
+from django.urls import path, include, reverse_lazy
 from django.contrib.auth import views as auth_views
+from usuarios.auth import LoginNUARTE
 
 urlpatterns = [
     path("", include("nuarte.urls")),
@@ -15,19 +16,11 @@ urlpatterns = [
 
     path("admin/", admin.site.urls),
 
-    path("registro/login/",
-        auth_views.LoginView.as_view(
-            template_name="registro/login.html",
-            redirect_authenticated_user=True
-        ),
-        name="login_direto"
-    ),
-
     path("registro/",
         include((
             [
                 path("login/",
-                    auth_views.LoginView.as_view(
+                    LoginNUARTE.as_view(
                         template_name="registro/login.html",
                         redirect_authenticated_user=True
                     ),
@@ -41,7 +34,8 @@ urlpatterns = [
 
                 path("password_change/",
                     auth_views.PasswordChangeView.as_view(
-                        template_name="registro/password_change_form.html"
+                        template_name="registro/password_change_form.html",
+                        success_url=reverse_lazy("registro:password_change_done")
                     ),
                     name="password_change"
                 ),

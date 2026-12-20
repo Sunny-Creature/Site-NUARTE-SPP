@@ -5,7 +5,7 @@
         "fields": {
             "nome": "Monique Silva",
             "biografia": "Coordenadora principal do núcleo.",
-            "icone": "nuarte/monique.png"
+            "icone": ""
         }
     },
     {
@@ -14,7 +14,7 @@
         "fields": {
             "nome": "Priscila",
             "biografia": "Coordenadora principal do núcleo.",
-            "icone": "nuarte/priscila.png"
+            "icone": ""
         }
     }
 ]

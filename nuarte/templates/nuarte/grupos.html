@@ -1,27 +1,19 @@
 {% extends "nuarte/base.html" %}
-{% load static %}
-{% load crispy_forms_filters %}
-{% block title %}- Grupos{% endblock %}
-
-    {% block content %}
-        <h1>GRUPOS</h1>
-        <div class="nuarte-grupos1">
-            {% for grupo in grupos %}
-                <main>
-                    <section class="activity dance" id="danca">
-                        <div class="container-fluid">
-                            <h1>{{ grupo.nome }}</h1>
-                            <div class="row align-items-center content-row">
-                                <div class="col-6">
-                                    <div class="photo-placeholder" role="img" aria-label="Imagem do grupo de dança">
-                                        <img src="{{ grupo.imagem.url }}">
-                                    </div>
-                                </div>
-                                <div class="col-6 description"><p>{{ grupo.descricao }}</p></div>
-                            </div>
-                        </div>
-                    </section>
-                </main>
-            {% endfor %}
-        </div>
-    {% endblock %}
+{% block title %}— Grupos{% endblock %}
+{% block content %}
+<section class="page-section container">
+    <h1>Grupos</h1>
+    <div class="content-stack">
+    {% for grupo in grupos %}
+        <article class="content-card" id="grupo-{{ grupo.id }}">
+            <div class="content-media">
+                {% if grupo.imagem %}<img src="{{ grupo.imagem.url }}" alt="Grupo {{ grupo.nome }}">
+                {% elif grupo.icone %}<img class="icon-only" src="{{ grupo.icone.url }}" alt="Ícone de {{ grupo.nome }}">
+                {% else %}<div class="media-empty">Imagem a cadastrar</div>{% endif %}
+            </div>
+            <div class="content-copy"><h2>{{ grupo.nome }}</h2><p>{{ grupo.descricao|linebreaksbr }}</p></div>
+        </article>
+    {% empty %}<p class="empty">Nenhum grupo cadastrado.</p>{% endfor %}
+    </div>
+</section>
+{% endblock %}
